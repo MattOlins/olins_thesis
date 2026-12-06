@@ -1,4 +1,4 @@
 import sys
-if sys.prefix == '/home/kalgaonp/anaconda3/envs/olins_ros':
+if sys.prefix == '/home/user/miniforge3/envs/olins_ros':
     sys.real_prefix = sys.prefix
-    sys.prefix = sys.exec_prefix = '/home/kalgaonp/vfh_adaptive/install/thesis_test'
+    sys.prefix = sys.exec_prefix = '/home/user/vfh_adaptive/install/thesis_test'

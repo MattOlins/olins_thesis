@@ -29,7 +29,20 @@ import yaml
 
 
 TOPICS = ['/clock', '/scan', '/odom', '/cmd_vel', '/map', '/tf', '/tf_static',
-          '/goal_pose', '/global_path', '/local_goal', '/navigation_state']
+          '/goal_pose', '/global_path', '/local_goal', '/navigation_state',
+          '/dynamic_obstacle_state']
+
+STATIC_SCENARIOS = ['single_obstacle', 'corridor', 'u_world', 'obstacle_world']
+DYNAMIC_SCENARIOS = ['dynamic_crossing', 'dynamic_head_on', 'dynamic_blocker']
+
+
+def dynamic_config(scenario, share):
+    """Resolve the optional motion schedule relative to the bringup package."""
+    value = scenario.get('dynamic_obstacles')
+    if not value:
+        return None
+    path = Path(value).expanduser()
+    return path if path.is_absolute() else share/path
 
 
 def file_hash(path):
@@ -60,7 +73,7 @@ def stop_process(process):
 class EpisodeObserver(Node):
     """Observe readiness and outcome without changing navigation decisions."""
 
-    def __init__(self):
+    def __init__(self, require_dynamic=False, dynamic_timeout=1.0):
         super().__init__('comparison_observer', parameter_overrides=[
             Parameter('use_sim_time', value=True)])
         self.sim_time = self.first_clock = self.started = None
@@ -73,6 +86,12 @@ class EpisodeObserver(Node):
         self.last_reason = None
         self.trajectory = []
         self.diagnostics = []
+        self.require_dynamic = require_dynamic
+        self.dynamic_timeout = dynamic_timeout
+        self.dynamic_state, self.dynamic_reason = 'WAITING', 'missing_motion_diagnostics'
+        self.dynamic_stamp = None
+        self.dynamic_was_active = False
+        self.motion_diagnostics = []
         self.tf_buffer = Buffer(node=self)
         self.tf_listener = TransformListener(self.tf_buffer, self)
         self.stop_pub = self.create_publisher(Twist, '/cmd_vel', 10)
@@ -86,6 +105,8 @@ class EpisodeObserver(Node):
             self.create_subscription(OccupancyGrid, '/map', self.map_callback, retained),
             self.create_subscription(
                 DiagnosticArray, '/navigation_state', self.state_callback, 10),
+            self.create_subscription(
+                DiagnosticArray, '/dynamic_obstacle_state', self.dynamic_callback, 10),
         ]
 
     def clock_callback(self, message):
@@ -134,9 +155,38 @@ class EpisodeObserver(Node):
             self.last_reason = self.reason
             self.diagnostics.append({'sim_time': stamp, **values})
 
+    def dynamic_callback(self, message):
+        """Record acknowledged obstacle commands independently of navigation state."""
+        for status in message.status:
+            if status.name != 'dynamic_obstacles':
+                continue
+            values = {entry.key: entry.value for entry in status.values}
+            self.dynamic_stamp = message.header.stamp.sec+message.header.stamp.nanosec/1e9
+            self.dynamic_state = values.get('state', 'WAITING')
+            self.dynamic_reason = values.get('reason', '')
+            self.dynamic_was_active |= self.dynamic_state == 'ACTIVE'
+            self.motion_diagnostics.append({'sim_time': self.dynamic_stamp, **values})
+
+    def dynamic_ready(self):
+        """Require a recent ACTIVE heartbeat for scenarios with moving obstacles."""
+        return (not self.require_dynamic or
+                (self.dynamic_state == 'ACTIVE' and self.dynamic_stamp is not None and
+                 self.sim_time is not None and
+                 -.5 <= self.sim_time-self.dynamic_stamp <= self.dynamic_timeout))
+
+    def dynamic_failure(self):
+        """Reject failed, disabled, or lost motion instead of accepting a static trial."""
+        if not self.require_dynamic:
+            return None
+        if self.dynamic_state in ('FAILED', 'DISABLED'):
+            return f'dynamic_obstacles_{self.dynamic_state.lower()}: {self.dynamic_reason}'
+        if self.dynamic_was_active and not self.dynamic_ready():
+            return 'dynamic_obstacle_diagnostics_stale_or_inactive'
+        return None
+
     def ready(self):
         """Require live sensor/map data and the complete navigation transform chain."""
-        if not (self.seen_scan and self.seen_odom and self.seen_map):
+        if not (self.seen_scan and self.seen_odom and self.seen_map and self.dynamic_ready()):
             return False
         try:
             self.tf_buffer.lookup_transform('map', 'base_footprint', Time())
@@ -185,19 +235,37 @@ def run_episode(scenario_file, mode, trial, args):
     graph_files = [Path(str(saved)+suffix) for suffix in ('.posegraph', '.data')]
     if not all(path.is_file() for path in graph_files):
         raise FileNotFoundError(f'Premap scenario first: expected {graph_files}')
+    motion = dynamic_config(scenario, share)
     shutil.copy2(scenario_file, directory/'scenario.yaml')
     shutil.copy2(args.params_file, directory/'vfh_params.yaml')
+    if motion is not None:
+        shutil.copy2(motion, directory/'dynamic_obstacles.yaml')
+        shutil.copy2(scenario_file, directory/'scenario_source.yaml')
+        launch_scenario = dict(scenario)
+        launch_scenario['dynamic_obstacles'] = str((directory/'dynamic_obstacles.yaml').resolve())
+        (directory/'scenario.yaml').write_text(yaml.safe_dump(launch_scenario, sort_keys=False))
     metadata = {
         'scenario': scenario['name'], 'mode': mode, 'trial': trial,
+        'test_id': scenario.get('test_id'),
+        'world_version': scenario.get('world_version', 1),
         'scenario_hash': file_hash(scenario_file), 'config_hash': file_hash(args.params_file),
+        'launch_scenario_hash': file_hash(directory/'scenario.yaml'),
         'world_hash': file_hash(world), 'robot_hash': file_hash(share/'urdf/my_robot.urdf'),
         'slam_config_hash': file_hash(share/'config/mapper_params_online_async.yaml'),
         'map_hashes': {str(path): file_hash(path) for path in graph_files},
+        'dynamic_obstacles_enabled': motion is not None,
+        'dynamic_config_hash': file_hash(motion) if motion is not None else None,
+        'dynamic_config_source': str(motion) if motion is not None else None,
+        'dynamic_config_snapshot': 'dynamic_obstacles.yaml' if motion is not None else None,
+        'dynamic_diagnostics_timeout_s': args.dynamic_timeout,
+        'dynamic_pose_note': ('Motion diagnostics are service-acknowledged target poses, '
+                              'not measured obstacle ground truth.'),
         'collision_annotation': None,
         'collision_note': 'Not measured automatically; scan clearance is not collision truth.',
     }
     (directory/'metadata.json').write_text(json.dumps(metadata, indent=2)+'\n')
-    observer = EpisodeObserver()
+    observer = EpisodeObserver(require_dynamic=motion is not None,
+                               dynamic_timeout=args.dynamic_timeout)
     launch = recorder = None
     started_wall = time.monotonic()
     ready = False
@@ -214,6 +282,7 @@ def run_episode(scenario_file, mode, trial, args):
                 f'params_file:={directory/"vfh_params.yaml"}', 'slam_mode:=localization',
                 f'saved_pose_graph:={saved}', 'rviz:=false',
                 f'headless:={str(args.headless).lower()}',
+                f'dynamic_obstacles_enabled:={str(motion is not None).lower()}',
             ], stdout=launch_log, stderr=subprocess.STDOUT, start_new_session=True)
             while rclpy.ok():
                 rclpy.spin_once(observer, timeout_sec=.1)
@@ -224,6 +293,10 @@ def run_episode(scenario_file, mode, trial, args):
                     break
                 if recorder.poll() is not None:
                     reason = 'recorder_exited'
+                    break
+                motion_failure = observer.dynamic_failure()
+                if motion_failure is not None:
+                    reason = motion_failure
                     break
                 if observer.state in ('SUCCEEDED', 'FAILED'):
                     outcome, reason = observer.state, observer.reason
@@ -256,16 +329,22 @@ def run_episode(scenario_file, mode, trial, args):
                        end_sim_time is not None else None)
             summary = {
                 'scenario': scenario['name'], 'mode': mode, 'trial': trial,
+                'test_id': scenario.get('test_id'),
+                'world_version': scenario.get('world_version', 1),
                 'outcome': outcome, 'reason': reason, 'ready': ready,
                 'elapsed_sim_seconds': elapsed, 'trajectory_length_m': observer.path_length,
                 'minimum_observed_clearance_m': (
                     observer.minimum_clearance if math.isfinite(observer.minimum_clearance)
                     else None),
                 'turn_reversals': observer.turn_reversals, 'stuck_events': observer.stuck_events,
+                'dynamic_obstacles_enabled': motion is not None,
+                'dynamic_motion_state': observer.dynamic_state if motion is not None else None,
+                'dynamic_diagnostic_samples': len(observer.motion_diagnostics),
                 'collision_annotation': None,
             }
             write_csv(directory/'trajectory.csv', observer.trajectory)
             write_csv(directory/'navigation.csv', observer.diagnostics)
+            write_csv(directory/'dynamic_obstacles.csv', observer.motion_diagnostics)
             (directory/'summary.json').write_text(json.dumps(summary, indent=2)+'\n')
             observer.destroy_node()
     return summary
@@ -274,8 +353,9 @@ def run_episode(scenario_file, mode, trial, args):
 def main(argv=None):
     """Run repeated paired VFH/A* trials from premapped scenario manifests."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--scenarios', nargs='+', default=[
-        'open_field', 'single_obstacle', 'corridor', 'u_world'])
+    parser.add_argument('--suite', choices=['static', 'dynamic', 'all'], default='static',
+                        help='Choose S1-S4, D1-D3, or both; --scenarios overrides this choice')
+    parser.add_argument('--scenarios', nargs='+', default=None)
     parser.add_argument('--modes', nargs='+', choices=['vfh', 'vfh_astar'],
                         default=['vfh', 'vfh_astar'])
     parser.add_argument('--trials', type=int, default=3)
@@ -285,13 +365,21 @@ def main(argv=None):
     parser.add_argument('--params-file', type=Path, default=Path(
         get_package_share_directory('vfh_navigation'))/'config/vfh_params.yaml')
     parser.add_argument('--readiness-timeout', type=float, default=60.)
+    parser.add_argument('--dynamic-timeout', type=float, default=1.,
+                        help='Maximum simulation seconds without ACTIVE obstacle diagnostics')
     parser.add_argument('--headless', action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args(argv)
-    if args.trials < 1 or args.readiness_timeout <= 0:
-        parser.error('trials and readiness-timeout must be positive')
+    if (args.trials < 1 or not math.isfinite(args.readiness_timeout) or
+            args.readiness_timeout <= 0 or not math.isfinite(args.dynamic_timeout) or
+            args.dynamic_timeout <= 0):
+        parser.error('trials, readiness-timeout, and dynamic-timeout must be finite and positive')
     args.output, args.maps_dir = args.output.resolve(), args.maps_dir.resolve()
     args.params_file = args.params_file.resolve()
     share = Path(get_package_share_directory('my_robot_bringup'))
+    if args.scenarios is None:
+        args.scenarios = (STATIC_SCENARIOS if args.suite == 'static' else
+                          DYNAMIC_SCENARIOS if args.suite == 'dynamic' else
+                          STATIC_SCENARIOS+DYNAMIC_SCENARIOS)
     scenarios = [Path(name).resolve() if Path(name).is_file() else
                  share/'config/scenarios'/(name if name.endswith('.yaml') else name+'.yaml')
                  for name in args.scenarios]
@@ -303,6 +391,9 @@ def main(argv=None):
             saved = args.maps_dir/saved
         if not all(Path(str(saved)+suffix).is_file() for suffix in ('.posegraph', '.data')):
             parser.error(f'Premap {scenario["name"]} first: missing serialized map prefix {saved}')
+        motion = dynamic_config(scenario, share)
+        if motion is not None and not motion.is_file():
+            parser.error(f'Missing dynamic obstacle schedule: {motion}')
     args.output.mkdir(parents=True, exist_ok=True)
     summaries = []
     rclpy.init()

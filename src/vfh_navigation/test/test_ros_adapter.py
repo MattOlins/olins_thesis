@@ -5,6 +5,7 @@ import math
 import pytest
 
 try:
+    from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
     from geometry_msgs.msg import PoseStamped, TransformStamped
     from nav_msgs.msg import OccupancyGrid, Odometry
     import rclpy
@@ -154,3 +155,52 @@ def test_comparison_readiness_does_not_expose_map_geometry_to_vfh(node):
     node.control_loop()
     assert diagnostic(node)['state'] == 'TRACKING'
     assert node.navigator.grid is None
+
+
+def motion_status(node, state, reason='ok'):
+    """Provide runtime health using the actual motion diagnostic contract."""
+    message = DiagnosticArray()
+    message.header.stamp = node.get_clock().now().to_msg()
+    status = DiagnosticStatus(name='dynamic_obstacles')
+    status.values = [KeyValue(key='state', value=state), KeyValue(key='reason', value=reason)]
+    message.status = [status]
+    node.dynamic_callback(message)
+
+
+def test_dynamic_trials_wait_for_ready_mover_after_tf_is_ready(node):
+    node.require_dynamic_obstacles = True
+    prime(node, mounting=False)
+    node.control_loop()
+    assert 'missing_tf' in diagnostic(node)['reason']
+    prime(node)
+    node.control_loop()
+    assert diagnostic(node)['reason'] == 'waiting_dynamic_obstacles'
+    assert node.cmd_pub.messages[-1].linear.x == 0
+    motion_status(node, 'ACTIVE')
+    node.control_loop()
+    assert diagnostic(node)['state'] == 'TRACKING'
+    assert node.cmd_pub.messages[-1].linear.x > 0
+
+
+@pytest.mark.parametrize('state,reason', [
+    ('FAILED', 'dynamic_obstacles_failed:pose_rejected'),
+    ('DISABLED', 'dynamic_obstacles_disabled'), ('WAITING', 'waiting_dynamic_obstacles')])
+def test_dynamic_runtime_failure_disables_motion(node, state, reason):
+    prime(node)
+    node.require_dynamic_obstacles = True
+    motion_status(node, state, 'pose_rejected')
+    node.control_loop()
+    assert diagnostic(node)['reason'] == reason
+    assert node.cmd_pub.messages[-1].linear.x == node.cmd_pub.messages[-1].angular.z == 0
+
+
+@pytest.mark.parametrize('clock_offset', [-2.0, 2.0])
+def test_dynamic_runtime_old_or_future_diagnostics_stop_motion(node, clock_offset):
+    prime(node)
+    node.require_dynamic_obstacles = True
+    motion_status(node, 'ACTIVE')
+    state, reason, stamp = node.dynamic_state
+    node.dynamic_state = state, reason, stamp+clock_offset
+    node.control_loop()
+    assert diagnostic(node)['reason'] == 'dynamic_obstacles_stale'
+    assert node.cmd_pub.messages[-1].linear.x == 0

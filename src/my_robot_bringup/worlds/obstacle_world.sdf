@@ -133,7 +133,9 @@
             </link>
         </model>
 
-        <!-- third obstacle -->
+        <!-- Stagger the lower obstacle downstream of obstacle_1. The old
+             x=2 alignment left a 0.50 m slot, narrower than the robot's
+             0.86 m safety diameter. Keep all box dimensions unchanged. -->
         <model name="obstacle_3">
             <static>true</static>
 

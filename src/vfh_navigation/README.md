@@ -4,6 +4,14 @@ Both `vfh` and `vfh_astar` use `VFHController.step(scan, pose, yaw_rate, target,
 The latter changes the target to a waypoint on an A* route. The local controller
 never uses the map to mark unseen LiDAR directions clear. No DRL is implemented.
 
+For the complete S1–S4 and D1–D3 procedure, including premapping, both controllers,
+recording, replay, and archiving, see [TESTING_PROCEDURE.md](TESTING_PROCEDURE.md).
+
+Dated progress summaries are kept in [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
+
+For D1 crossing, D2 head-on, and D3 temporary-blocker setup, premapping, and
+commands to run and log both modes, see [DYNAMIC_TESTING.md](DYNAMIC_TESTING.md).
+
 ## Build and test
 
 Activate the ROS 2 Jazzy environment, then from the workspace root. These commands
@@ -28,15 +36,45 @@ The package installs the active `config/vfh_params.yaml` explicitly; archived
 
 ```bash
 ros2 launch my_robot_bringup navigation.launch.py \
-  scenario:=open_field navigation_mode:=vfh
+  scenario:=single_obstacle navigation_mode:=vfh
 ```
 
 Available scenarios: `open_field`, `single_obstacle`, `corridor`, `u_world`, and
-`obstacle_world`. Each manifest defines the world, initial pose, final goal,
+`obstacle_world`, `dynamic_crossing`, `dynamic_head_on`, and `dynamic_blocker`.
+Each manifest defines the world, initial pose, final goal,
 timeout, and saved-map prefix. Both modes receive exactly the same local parameter
 file, footprint, 120-degree sensor, and speed limits. All supplied worlds use a
 real-time factor of 1. The robot spawns at z=0.12 m and settles onto its wheels,
 avoiding initial wheel/ground interpenetration.
+
+The formal static suite runs in this order:
+
+| Test | Scenario |
+|---|---|
+| S1 | `single_obstacle` |
+| S2 | `corridor` (northbound leg, then northeast at 45 degrees) |
+| S3 | `u_world` |
+| S4 | `obstacle_world` |
+
+`open_field` remains available as a commissioning check. The comparison runner
+uses S1 through S4 by default and records `test_id` in metadata and summaries.
+
+S2 uses corridor geometry version 2: start at `(0, 0)` facing north (`yaw = pi/2`),
+travel toward the bend at `(0, 3)`, then turn right onto the northeast leg toward
+the goal at `(3, 6)`. Both legs have a 1.50 m clear width. The closed walls prevent
+a direct start-to-goal shortcut. The reference route in the scenario describes
+the geometry and is not supplied to either controller as navigation waypoints.
+The goal remains position-based; the corridor determines the final approach direction.
+
+Premap the revised S2 world and save its graph as `maps/corridor_v2` (both
+`.posegraph` and `.data` files). The old straight-corridor map and its recorded
+results apply to version 1. The runner records `world_version` with each result.
+
+S4 uses geometry version 2: only the lower box moves from `(2, -1)` to `(3, -1)`.
+This staggers the obstacles instead of presenting two boxes at the same depth
+with a 0.50 m slot between them. All three 0.50 m square boxes, arena walls,
+start pose, and `(4, 0)` goal are retained; the direct goal approach stays blocked.
+Premap this layout as `maps/obstacle_world_v2`; do not reuse the aligned-layout map.
 
 The radius is 0.33 m (enclosing the URDF's wheels as well as the chassis), with a
 0.10 m margin. The LiDAR's 0.111125 m forward mounting offset comes from TF. Scan projection
@@ -55,6 +93,13 @@ change modes or tuning.
 Final orientation is not controlled.
 
 ## Premap each scenario
+
+The SLAM profile was corrected on November 24, 2026 to retain scans during turns
+and constrain ambiguous matches using the simulator's accurate odometry. Scan
+matching and loop closing both remain enabled. Recreate any maps that were
+distorted by the earlier profile; loading an old pose graph does not rebuild its
+stored scan poses. The profile targets the existing Gazebo odometry source;
+wheel odometry or hardware deployment needs separate calibration.
 
 For comparisons, prepare a complete route in known free space before trial runs:
 
@@ -159,7 +204,7 @@ After premapping all requested scenarios:
 
 ```bash
 ros2 run thesis_test compare_navigation \
-  --scenarios open_field single_obstacle corridor u_world \
+  --scenarios single_obstacle corridor u_world obstacle_world \
   --maps-dir "$PWD" --output "$PWD/results/run_01" --trials 3
 ```
 
@@ -178,7 +223,7 @@ trajectory length excludes pre-navigation settling. Failures are retained.
 Collision annotations remain null until independently annotated. Do not derive a
 collision rate from minimum observed scan clearance.
 
-Validate open space, a single obstacle, and the corridor before the U-world.
+Use open space for commissioning, then validate S1 through S4 in the order above.
 For each mode confirm actual commands, TF, stop behavior on missing/stale input,
 goal replacement, and episode resets on the thesis machine. Offline A* success
 alone does not establish that the physical simulated robot follows the route.

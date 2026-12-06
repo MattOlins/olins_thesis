@@ -1,0 +1,16 @@
+name: dynamic_blocker
+test_id: D3
+world_version: 1
+description: Temporary panel blocks the direct route, then withdraws.
+world: dynamic_blocker.sdf
+initial_pose:
+- 0.0
+- 0.0
+- 0.0
+goal:
+  frame: map
+  x: 4.0
+  y: 0.0
+timeout: 180.0
+saved_pose_graph: maps/dynamic_blocker_v1
+dynamic_obstacles: config/dynamics/dynamic_blocker.yaml

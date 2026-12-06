@@ -1,10 +1,12 @@
+DEVELOPMENT_LOG.md
+DYNAMIC_TESTING.md
 README.md
+TESTING_PROCEDURE.md
 VALIDATION.md
 package.xml
 setup.cfg
 setup.py
 config/vfh_params.yaml
-config/vfh_params_og.yaml
 resource/vfh_navigation
 vfh_navigation/__init__.py
 vfh_navigation/astar_planner.py

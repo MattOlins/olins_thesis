@@ -22,7 +22,8 @@ def test_stale_build_symlinks_do_not_change_installation_manifest(tmp_path, monk
 
     expected = installation_manifest(source)
     shutil.copy2(source/'setup.py', tmp_path/'setup.py')
-    for name in ('setup.cfg', 'package.xml', 'README.md', 'VALIDATION.md',
+    for name in ('setup.cfg', 'package.xml', 'README.md', 'VALIDATION.md', 'DYNAMIC_TESTING.md',
+                 'TESTING_PROCEDURE.md', 'DEVELOPMENT_LOG.md',
                  'resource', 'vfh_navigation'):
         (tmp_path/name).symlink_to(source/name)
     (tmp_path/'config').mkdir()

@@ -1,4 +1,7 @@
 name: obstacle_world
+test_id: S4
+world_version: 2
+description: Three unchanged boxes staggered around a blocked direct goal approach.
 world: obstacle_world.sdf
 initial_pose:
 - 0.0
@@ -9,4 +12,4 @@ goal:
   x: 4.0
   y: 0.0
 timeout: 180.0
-saved_pose_graph: maps/obstacle_world
+saved_pose_graph: maps/obstacle_world_v2

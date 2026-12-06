@@ -1,0 +1,1 @@
+/home/user/vfh_adaptive/build/vfh_navigation/TESTING_PROCEDURE.md

@@ -1,4 +1,5 @@
 name: single_obstacle
+test_id: S1
 world: single_obstacle.sdf
 initial_pose:
 - 0.0

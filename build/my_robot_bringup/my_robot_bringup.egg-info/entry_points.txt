@@ -1,0 +1,2 @@
+[console_scripts]
+dynamic_obstacles = my_robot_bringup.dynamic_obstacles:main

@@ -6,7 +6,7 @@
 # since a plain shell script can't determine its own path when being sourced
 # either use the provided COLCON_CURRENT_PREFIX
 # or fall back to the build time prefix (if it exists)
-_colcon_prefix_sh_COLCON_CURRENT_PREFIX="/home/kalgaonp/vfh_adaptive/install"
+_colcon_prefix_sh_COLCON_CURRENT_PREFIX="/home/user/vfh_adaptive/install"
 if [ -z "$COLCON_CURRENT_PREFIX" ]; then
   if [ ! -d "$_colcon_prefix_sh_COLCON_CURRENT_PREFIX" ]; then
     echo "The build time path \"$_colcon_prefix_sh_COLCON_CURRENT_PREFIX\" doesn't exist. Either source a script for a different shell or set the environment variable \"COLCON_CURRENT_PREFIX\" explicitly." 1>&2
@@ -85,7 +85,7 @@ if [ -n "$COLCON_PYTHON_EXECUTABLE" ]; then
   _colcon_python_executable="$COLCON_PYTHON_EXECUTABLE"
 else
   # try the Python executable known at configure time
-  _colcon_python_executable="/home/kalgaonp/anaconda3/envs/olins_ros/bin/python3.12"
+  _colcon_python_executable="/home/user/miniforge3/envs/olins_ros/bin/python3.12"
   # if it doesn't exist try a fall back
   if [ ! -f "$_colcon_python_executable" ]; then
     if ! /usr/bin/env python3 --version > /dev/null 2> /dev/null; then
@@ -110,7 +110,13 @@ _colcon_prefix_sh_source_script() {
 }
 
 # get all commands in topological order
+# guard: conda/pixi prefixes are chained as underlays but do not have
+# _local_setup_util_sh.py (it is only generated in colcon workspace installs)
+if [ -f "$_colcon_prefix_sh_COLCON_CURRENT_PREFIX/_local_setup_util_sh.py" ]; then
 _colcon_ordered_commands="$($_colcon_python_executable "$_colcon_prefix_sh_COLCON_CURRENT_PREFIX/_local_setup_util_sh.py" sh)"
+else
+  _colcon_ordered_commands=""
+fi
 unset _colcon_python_executable
 if [ -n "$COLCON_TRACE" ]; then
   echo "_colcon_prefix_sh_source_script() {

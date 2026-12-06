@@ -2,7 +2,7 @@ Metadata-Version: 2.4
 Name: vfh_navigation
 Version: 0.0.1
 Summary: Modular 120-degree VFH and occupancy-grid A* navigation
-Maintainer: kalgaonp
+Maintainer: olinsm
 Maintainer-email: olinsmatt@gmail.com
 License: Apache-2.0
 Requires-Dist: setuptools

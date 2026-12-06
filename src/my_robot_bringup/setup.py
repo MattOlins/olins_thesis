@@ -18,6 +18,8 @@ setup(
          glob('config/*.yaml') + glob('config/*.rviz')),
         (os.path.join('share', package_name, 'config', 'scenarios'),
          glob('config/scenarios/*.yaml')),
+        (os.path.join('share', package_name, 'config', 'dynamics'),
+         glob('config/dynamics/*.yaml')),
         (os.path.join('share', package_name, 'urdf'), glob('urdf/*')),
         (os.path.join('share', package_name, 'worlds'), glob('worlds/*')),
     ],
@@ -27,5 +29,7 @@ setup(
     maintainer_email='olinsmatt@gmail.com',
     description='Four-wheel skid-steer robot bringup and navigation scenarios',
     license='Apache-2.0',
-    entry_points={'console_scripts': []},
+    entry_points={'console_scripts': [
+        'dynamic_obstacles = my_robot_bringup.dynamic_obstacles:main',
+    ]},
 )

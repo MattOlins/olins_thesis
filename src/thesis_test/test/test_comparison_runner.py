@@ -1,11 +1,14 @@
 """Validate experiment measurements and guaranteed owned-process cleanup."""
 
 import csv
+import json
+from pathlib import Path
 import subprocess
 import sys
 from types import SimpleNamespace
 
 import pytest
+import yaml
 
 try:
     from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
@@ -13,6 +16,7 @@ try:
     import rclpy
     from thesis_test.comparison_runner import best_effort_stop, EpisodeObserver
     from thesis_test.comparison_runner import stop_process, write_csv
+    from thesis_test import comparison_runner
 except ModuleNotFoundError:
     pytest.skip('ROS Python modules unavailable', allow_module_level=True)
 
@@ -73,3 +77,168 @@ def test_distance_clearance_and_stuck_metrics_are_independent():
     finally:
         observer.destroy_node()
         rclpy.shutdown()
+
+
+def test_default_suite_runs_requested_s1_through_s4(tmp_path, monkeypatch):
+    """Exercise default case selection against the real scenario manifests."""
+    source = Path(__file__).resolve().parents[2]
+    expected = [('S1', 'single_obstacle'), ('S2', 'corridor'),
+                ('S3', 'u_world'), ('S4', 'obstacle_world')]
+    for test_id, name in expected:
+        manifest = source/'my_robot_bringup/config/scenarios'/(name+'.yaml')
+        scenario = yaml.safe_load(manifest.read_text())
+        assert scenario['test_id'] == test_id
+        saved = tmp_path/scenario['saved_pose_graph']
+        saved.parent.mkdir(parents=True, exist_ok=True)
+        for extension in ('.posegraph', '.data'):
+            Path(str(saved)+extension).touch()
+    selected = []
+
+    def episode(manifest, mode, trial, args):
+        scenario = yaml.safe_load(manifest.read_text())
+        selected.append((scenario['test_id'], scenario['name']))
+        return {'scenario': scenario['name'], 'test_id': scenario['test_id']}
+
+    monkeypatch.setattr(comparison_runner, 'get_package_share_directory',
+                        lambda package: str(source/package))
+    monkeypatch.setattr(comparison_runner, 'run_episode', episode)
+    monkeypatch.setattr(comparison_runner.rclpy, 'init', lambda: None)
+    monkeypatch.setattr(comparison_runner.rclpy, 'ok', lambda: True)
+    monkeypatch.setattr(comparison_runner.rclpy, 'shutdown', lambda: None)
+    comparison_runner.main(['--modes', 'vfh', '--trials', '1',
+                            '--maps-dir', str(tmp_path), '--output', str(tmp_path/'results')])
+    assert selected == expected
+
+
+def test_dynamic_heartbeat_gates_readiness_and_detects_motion_failure():
+    """A missing or lost actor driver cannot count as a successful dynamic trial."""
+    rclpy.init()
+    observer = EpisodeObserver(require_dynamic=True, dynamic_timeout=1.0)
+    try:
+        observer.seen_scan = observer.seen_odom = observer.seen_map = True
+        observer.sim_time = 10.0
+        assert not observer.dynamic_ready()
+        assert not observer.ready()
+        assert observer.dynamic_failure() is None  # Startup readiness handles absence.
+        message = DiagnosticArray(status=[DiagnosticStatus(name='dynamic_obstacles')])
+        message.header.stamp.sec = 10
+        message.status[0].values = [KeyValue(key=k, value=v) for k, v in {
+            'state': 'ACTIVE', 'reason': 'moving', 'poses': '{"box":[2,0,.5,0]}',
+        }.items()]
+        observer.dynamic_callback(message)
+        assert observer.dynamic_ready()
+        assert observer.dynamic_failure() is None
+        assert observer.motion_diagnostics[-1]['poses'] == '{"box":[2,0,.5,0]}'
+        observer.sim_time = 11.1
+        assert not observer.dynamic_ready()
+        assert observer.dynamic_failure() == 'dynamic_obstacle_diagnostics_stale_or_inactive'
+        message.status[0].values = [KeyValue(key='state', value='FAILED'),
+                                    KeyValue(key='reason', value='pose_service_timeout')]
+        observer.dynamic_callback(message)
+        assert observer.dynamic_failure() == 'dynamic_obstacles_failed: pose_service_timeout'
+        observer.require_dynamic = False
+        assert observer.dynamic_ready()
+        assert observer.dynamic_failure() is None
+    finally:
+        observer.destroy_node()
+        rclpy.shutdown()
+
+
+def test_dynamic_episode_copies_schedule_records_motion_and_enables_driver(tmp_path, monkeypatch):
+    """Exercise logging and launch wiring without launching a simulator."""
+    share = tmp_path/'bringup'
+    for relative in ('worlds/test.sdf', 'urdf/my_robot.urdf',
+                     'config/mapper_params_online_async.yaml', 'config/dynamics/test.yaml'):
+        path = share/relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('fixture')
+    scenario_file = tmp_path/'scenario.yaml'
+    scenario_file.write_text(yaml.safe_dump({
+        'name': 'dynamic_test', 'test_id': 'D1', 'world': 'test.sdf',
+        'saved_pose_graph': 'maps/test', 'dynamic_obstacles': 'config/dynamics/test.yaml',
+        'timeout': 30.,
+    }))
+    saved = tmp_path/'maps/test'
+    saved.parent.mkdir()
+    for suffix in ('.posegraph', '.data'):
+        Path(str(saved)+suffix).write_text('map fixture')
+    params = tmp_path/'params.yaml'
+    params.write_text('parameters')
+    args = SimpleNamespace(output=tmp_path/'results', maps_dir=tmp_path,
+                           params_file=params, dynamic_timeout=1., headless=True,
+                           readiness_timeout=60.)
+    actor_diagnostics = [{'sim_time': 2., 'state': 'ACTIVE', 'poses': '{}'}]
+    observer = SimpleNamespace(
+        sim_time=3., started=1., first_clock=0., state='SUCCEEDED', reason='goal_reached',
+        path_length=1., minimum_clearance=.3, turn_reversals=0, stuck_events=0,
+        dynamic_state='ACTIVE', motion_diagnostics=actor_diagnostics,
+        trajectory=[], diagnostics=[], ready=lambda: True, dynamic_failure=lambda: None,
+        destroy_node=lambda: None)
+    commands = []
+
+    def construct_observer(**kwargs):
+        assert kwargs == {'require_dynamic': True, 'dynamic_timeout': 1.}
+        return observer
+
+    def start_process(command, **kwargs):
+        commands.append(command)
+        return SimpleNamespace(poll=lambda: None)
+
+    monkeypatch.setattr(comparison_runner, 'EpisodeObserver', construct_observer)
+    monkeypatch.setattr(comparison_runner, 'get_package_share_directory', lambda _: str(share))
+    monkeypatch.setattr(comparison_runner.subprocess, 'Popen', start_process)
+    monkeypatch.setattr(comparison_runner, 'best_effort_stop', lambda _: None)
+    monkeypatch.setattr(comparison_runner, 'stop_process', lambda _: None)
+    monkeypatch.setattr(comparison_runner.rclpy, 'spin_once', lambda *a, **kw: None)
+    monkeypatch.setattr(comparison_runner.rclpy, 'ok', lambda: True)
+    result = comparison_runner.run_episode(scenario_file, 'vfh_astar', 1, args)
+    directory = args.output/'dynamic_test/vfh_astar/trial_001'
+    assert result['outcome'] == 'SUCCEEDED'
+    assert result['dynamic_obstacles_enabled']
+    assert result['dynamic_diagnostic_samples'] == 1
+    assert (directory/'dynamic_obstacles.yaml').read_text() == 'fixture'
+    launched_scenario = yaml.safe_load((directory/'scenario.yaml').read_text())
+    assert launched_scenario['dynamic_obstacles'] == str(directory/'dynamic_obstacles.yaml')
+    assert (directory/'scenario_source.yaml').read_text() == scenario_file.read_text()
+    assert 'ACTIVE' in (directory/'dynamic_obstacles.csv').read_text()
+    assert '/dynamic_obstacle_state' in commands[0]
+    assert 'dynamic_obstacles_enabled:=true' in commands[1]
+    metadata = json.loads((directory/'metadata.json').read_text())
+    assert metadata['dynamic_config_hash'] == comparison_runner.file_hash(
+        share/'config/dynamics/test.yaml')
+    assert metadata['dynamic_config_snapshot'] == 'dynamic_obstacles.yaml'
+    assert metadata['launch_scenario_hash'] == comparison_runner.file_hash(
+        directory/'scenario.yaml')
+
+
+@pytest.mark.parametrize('suite,expected', [
+    ('dynamic', ['dynamic_crossing', 'dynamic_head_on', 'dynamic_blocker']),
+    ('all', ['single_obstacle', 'corridor', 'u_world', 'obstacle_world',
+             'dynamic_crossing', 'dynamic_head_on', 'dynamic_blocker']),
+])
+def test_suite_selection_preserves_order(tmp_path, monkeypatch, suite, expected):
+    """Choose all dynamic comparisons without requiring repetitive scenario arguments."""
+    share = tmp_path/'bringup'
+    manifests = share/'config/scenarios'
+    manifests.mkdir(parents=True)
+    saved = tmp_path/'map'
+    for suffix in ('.posegraph', '.data'):
+        Path(str(saved)+suffix).touch()
+    for name in expected:
+        (manifests/(name+'.yaml')).write_text(yaml.safe_dump({
+            'name': name, 'saved_pose_graph': str(saved)}))
+    selected = []
+
+    def episode(manifest, mode, trial, args):
+        selected.append(manifest.stem)
+        return {'scenario': manifest.stem}
+
+    monkeypatch.setattr(comparison_runner, 'get_package_share_directory',
+                        lambda _: str(share))
+    monkeypatch.setattr(comparison_runner, 'run_episode', episode)
+    monkeypatch.setattr(comparison_runner.rclpy, 'init', lambda: None)
+    monkeypatch.setattr(comparison_runner.rclpy, 'ok', lambda: True)
+    monkeypatch.setattr(comparison_runner.rclpy, 'shutdown', lambda: None)
+    comparison_runner.main(['--suite', suite, '--modes', 'vfh', '--trials', '1',
+                            '--output', str(tmp_path/'results')])
+    assert selected == expected

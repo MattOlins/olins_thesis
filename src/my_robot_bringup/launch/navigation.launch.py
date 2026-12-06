@@ -35,6 +35,29 @@ def setup(context):
                           'slam_mode': value('slam_mode'),
                           'saved_pose_graph': value('saved_pose_graph')}.items())
     actions = [slam]
+    motion = scenario.get('dynamic_obstacles')
+    requested = value('dynamic_obstacles_enabled').lower()
+    if requested not in ('auto', 'true', 'false'):
+        raise RuntimeError('dynamic_obstacles_enabled must be auto, true, or false')
+    enabled = ((bool(motion) and value('navigation_enabled').lower() == 'true')
+               if requested == 'auto' else requested == 'true')
+    if enabled and not motion:
+        raise RuntimeError('dynamic obstacles requested for a scenario without a motion schedule')
+    if motion:
+        if value('world'):
+            raise RuntimeError('dynamic scenarios cannot override their paired world fixture')
+        motion_file = motion if os.path.isabs(motion) else os.path.join(bringup, motion)
+        if not os.path.isfile(motion_file):
+            raise RuntimeError(f'Motion schedule does not exist: {motion_file}')
+        if enabled:
+            actions.append(Node(
+                package='ros_gz_bridge', executable='parameter_bridge',
+                name='dynamic_pose_bridge', output='screen', arguments=[
+                    '/world/vfh_world/set_pose@ros_gz_interfaces/srv/SetEntityPose']))
+        actions.append(Node(
+            package='my_robot_bringup', executable='dynamic_obstacles',
+            name='dynamic_obstacles', output='screen', parameters=[{
+                'use_sim_time': True, 'motion_file': motion_file, 'enabled': enabled}]))
     if value('navigation_enabled').lower() == 'true':
         params = value('params_file') or os.path.join(navigation, 'config', 'vfh_params.yaml')
         goal = scenario['goal']
@@ -42,6 +65,7 @@ def setup(context):
             package='vfh_navigation', executable='vfh_node', name='vfh_node', output='screen',
             parameters=[params, {'use_sim_time': True, 'navigation_mode': mode,
                                  'require_map': True,
+                                 'require_dynamic_obstacles': enabled,
                                  'goal_frame': goal['frame'], 'goal_x': float(goal['x']),
                                  'goal_y': float(goal['y'])}]))
     return actions
@@ -53,6 +77,7 @@ def generate_launch_description():
         'navigation_mode': 'vfh', 'navigation_enabled': 'true', 'scenario': 'u_world',
         'world': '', 'params_file': '', 'slam_mode': 'mapping', 'saved_pose_graph': '',
         'initial_pose': '', 'rviz': 'true', 'headless': 'false',
+        'dynamic_obstacles_enabled': 'auto',
     }
     return LaunchDescription([
         *(DeclareLaunchArgument(name, default_value=value) for name, value in arguments.items()),

@@ -24,8 +24,9 @@ def setup(context):
         description = stream.read()
     headless = LaunchConfiguration('headless').perform(context).lower() == 'true'
     gazebo_args = '-r ' + ('-s --headless-rendering ' if headless else '') + quote(world)
-    gazebo = IncludeLaunchDescription( PythonLaunchDescriptionSource(os.path.join( 
-        get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py')),
+    gazebo = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(
+            get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py')),
         launch_arguments={'gz_args': gazebo_args}.items())
     state = Node(package='robot_state_publisher', executable='robot_state_publisher',
                  parameters=[{'robot_description': description, 'use_sim_time': True}])

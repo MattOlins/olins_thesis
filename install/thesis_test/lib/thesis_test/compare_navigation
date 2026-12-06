@@ -1,4 +1,4 @@
-#!/home/kalgaonp/anaconda3/envs/olins_ros/bin/python3.12
+#!/home/user/miniforge3/envs/olins_ros/bin/python3.12
 # EASY-INSTALL-ENTRY-SCRIPT: 'thesis-test','console_scripts','compare_navigation'
 import re
 import sys

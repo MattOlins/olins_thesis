@@ -1,4 +1,5 @@
 name: u_world
+test_id: S3
 world: vfh_test_world.sdf
 initial_pose:
 - 0.0

@@ -11,4 +11,6 @@ thesis_test.egg-info/entry_points.txt
 thesis_test.egg-info/requires.txt
 thesis_test.egg-info/top_level.txt
 thesis_test.egg-info/zip-safe
+validation/dynamic_smoke_results.json
+validation/slam_mapping_fix_results.json
 validation/smoke_results.json

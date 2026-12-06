@@ -31,12 +31,19 @@ class VFHNode(Node):
                 ('navigation_mode', 'vfh'), ('goal_x', 10.0), ('goal_y', 0.0),
                 ('goal_frame', 'odom'), ('odom_frame', 'odom'),
                 ('map_frame', 'map'), ('base_frame', 'base_footprint'),
-                ('require_map', False)):
+                ('require_map', False), ('require_dynamic_obstacles', False),
+                ('dynamic_obstacle_timeout', 1.0)):
             self.declare_parameter(name, value)
         self.config = NavigationConfig(**{
             field.name: self.get_parameter(field.name).value for field in fields(defaults)})
         self.mode = self.get_parameter('navigation_mode').value
         self.require_map = self.get_parameter('require_map').value
+        self.require_dynamic_obstacles = self.get_parameter('require_dynamic_obstacles').value
+        self.dynamic_obstacle_timeout = self.get_parameter('dynamic_obstacle_timeout').value
+        if (not math.isfinite(self.dynamic_obstacle_timeout) or
+                self.dynamic_obstacle_timeout <= 0):
+            raise ValueError('dynamic_obstacle_timeout must be finite and positive')
+        self.dynamic_state = self.dynamic_received = None
         self.odom_frame = self.get_parameter('odom_frame').value
         self.map_frame = self.get_parameter('map_frame').value
         self.base_frame = self.get_parameter('base_frame').value
@@ -67,6 +74,8 @@ class VFHNode(Node):
         self.odom_sub = self.create_subscription(Odometry, '/odom', self.odom_callback, 10)
         self.map_sub = self.create_subscription(OccupancyGrid, '/map', self.map_callback, retained)
         self.goal_sub = self.create_subscription(PoseStamped, '/goal_pose', self.goal_callback, 10)
+        self.dynamic_sub = self.create_subscription(
+            DiagnosticArray, '/dynamic_obstacle_state', self.dynamic_callback, 10)
         self.timer = self.create_timer(0.1, self.control_loop)
         self.get_logger().info(f'Navigation started: {self.mode}; awaiting sensor data and TF')
 
@@ -79,6 +88,31 @@ class VFHNode(Node):
         """Cache odometry without running control inside the subscription."""
         self.odom = message
         self.odom_received = self.get_clock().now().nanoseconds/1e9
+
+    def dynamic_callback(self, message):
+        """Retain motion-runtime health without giving obstacle poses to VFH."""
+        for status in message.status:
+            if status.name == 'dynamic_obstacles':
+                values = {entry.key: entry.value for entry in status.values}
+                stamp = Time.from_msg(message.header.stamp).nanoseconds/1e9
+                self.dynamic_state = values.get('state'), values.get('reason', ''), stamp
+                self.dynamic_received = self.get_clock().now().nanoseconds/1e9
+
+    def dynamic_readiness_reason(self, now):
+        """Prevent a missing or failed mover from becoming a silent static trial."""
+        if not self.require_dynamic_obstacles:
+            return None
+        if self.dynamic_state is None:
+            return 'waiting_dynamic_obstacles'
+        state, reason, stamp = self.dynamic_state
+        if not (0 <= now-self.dynamic_received < self.dynamic_obstacle_timeout and
+                -0.05 <= now-stamp < self.dynamic_obstacle_timeout):
+            return 'dynamic_obstacles_stale'
+        if state == 'FAILED':
+            return 'dynamic_obstacles_failed:'+reason
+        if state == 'DISABLED':
+            return 'dynamic_obstacles_disabled'
+        return None if state == 'ACTIVE' else 'waiting_dynamic_obstacles'
 
     def map_callback(self, message):
         """Copy map data without passing mutable ROS arrays to the planning worker."""
@@ -240,6 +274,7 @@ class VFHNode(Node):
             self.scan = self.odom = None
             self.scan_received = self.odom_received = None
             self.map_received = False
+            self.dynamic_state = self.dynamic_received = None
         self.last_tick = now
         if not self.data_is_fresh(now):
             self.publish_result(self.navigator.waiting('missing_or_stale_sensor_data'))
@@ -273,6 +308,10 @@ class VFHNode(Node):
                 x, y = transform_point((pose.x, pose.y), odom_to_map)
                 map_pose = Pose2D(x, y, wrap_angle(pose.yaw+odom_to_map.yaw))
                 map_goal = final_goal
+            dynamic_reason = self.dynamic_readiness_reason(now)
+            if dynamic_reason:
+                self.publish_result(self.navigator.waiting(dynamic_reason))
+                return
             result = self.navigator.step(scan, pose, self.odom.twist.twist.angular.z,
                                          final_odom, dt, now, map_pose, map_goal, map_to_odom)
         except (TransformException, ValueError) as error:
