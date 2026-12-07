@@ -1,0 +1,20 @@
+name: corridor
+test_id: S2
+world_version: 2
+description: Northbound corridor followed by a northeast 45-degree approach.
+world: corridor.sdf
+initial_pose:
+- 0.0
+- 0.0
+- 1.5707963267948966
+goal:
+  frame: map
+  x: 3.0
+  y: 6.0
+timeout: 180.0
+saved_pose_graph: maps/corridor_v2
+# Geometry reference for validation/documentation; neither controller is given these waypoints.
+reference_route:
+- [0.0, 0.0]
+- [0.0, 3.0]
+- [3.0, 6.0]

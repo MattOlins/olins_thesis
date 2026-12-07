@@ -1,0 +1,3 @@
+scenario,mode,trial,test_id,world_version,outcome,reason,ready,elapsed_sim_seconds,trajectory_length_m,minimum_observed_clearance_m,turn_reversals,stuck_events,dynamic_obstacles_enabled,dynamic_motion_state,dynamic_diagnostic_samples,collision_annotation
+single_obstacle,vfh,1,S1,1,SUCCEEDED,goal_reached,True,34.1,4.309012418347019,0.35561946058444843,1,0,False,,0,
+single_obstacle,vfh_astar,1,S1,1,TIMEOUT,start_insufficient_clearance,True,180.0,1.8572737543166302,0.2670100595636538,1,0,False,,0,

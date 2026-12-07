@@ -1,0 +1,19 @@
+{
+  "scenario": "corridor",
+  "mode": "vfh_astar",
+  "trial": 8,
+  "test_id": "S2",
+  "world_version": 2,
+  "outcome": "SUCCEEDED",
+  "reason": "goal_reached",
+  "ready": true,
+  "elapsed_sim_seconds": 42.5,
+  "trajectory_length_m": 6.989937564125183,
+  "minimum_observed_clearance_m": 0.35605733388903876,
+  "turn_reversals": 2,
+  "stuck_events": 0,
+  "dynamic_obstacles_enabled": false,
+  "dynamic_motion_state": null,
+  "dynamic_diagnostic_samples": 0,
+  "collision_annotation": null
+}

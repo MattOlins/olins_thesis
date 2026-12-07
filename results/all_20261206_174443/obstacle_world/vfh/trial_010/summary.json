@@ -1,0 +1,19 @@
+{
+  "scenario": "obstacle_world",
+  "mode": "vfh",
+  "trial": 10,
+  "test_id": "S4",
+  "world_version": 2,
+  "outcome": "INTERRUPTED",
+  "reason": "operator_interrupt",
+  "ready": true,
+  "elapsed_sim_seconds": 20.617,
+  "trajectory_length_m": 2.1815853830688363,
+  "minimum_observed_clearance_m": 0.3555626854586243,
+  "turn_reversals": 2,
+  "stuck_events": 0,
+  "dynamic_obstacles_enabled": false,
+  "dynamic_motion_state": null,
+  "dynamic_diagnostic_samples": 0,
+  "collision_annotation": null
+}

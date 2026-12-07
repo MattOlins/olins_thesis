@@ -94,7 +94,7 @@ Angles are in radians, and final goals are specified in the `map` frame.
 | S4 | `obstacle_world` | `(0, 0, 0)` | `(4, 0)` | `maps/obstacle_world_v2` | 180 s |
 | D1 | `dynamic_crossing` | `(0, 0, 0)` | `(4, 0)` | `maps/dynamic_crossing_v1` | 180 s |
 | D2 | `dynamic_head_on` | `(0, 0, 0)` | `(4, 0)` | `maps/dynamic_head_on_v1` | 180 s |
-| D3 | `dynamic_blocker` | `(0, 0, 0)` | `(4, 0)` | `maps/dynamic_blocker_v1` | 180 s |
+| D3 | `dynamic_blocker` | `(0, 0, 0)` | `(4, 0)` | `maps/dynamic_blocker_v2` | 180 s |
 
 S2 starts facing north, travels toward `(0, 3)`, then turns right onto the
 northeast 45-degree leg toward `(3, 6)`. Leave its initial pose at the scenario
@@ -102,8 +102,9 @@ default; overriding its yaw to zero changes the starting conditions.
 
 The current S2 and S4 layouts are version 2. Their older straight-corridor and
 aligned-obstacle maps do not match these worlds. D1 has a box crossing the route,
-D2 has an oncoming box that later moves aside, and D3 has a panel that enters the
-route, pauses for three seconds, then withdraws.
+and D2 has an oncoming box that later moves aside. D3 version 2 adds staggered
+barriers and islands, plus a second moving box near the goal. Its original panel
+enters the route, pauses for three seconds, then withdraws.
 
 `open_field` is also available for a quick commissioning check. Its start is
 `(0, 0, 0)`, its goal is `(4, 0)`, and its map prefix is `maps/open_field`. It is
@@ -228,9 +229,10 @@ footprint or beside the route. Those holes correctly block A*.
 
 In S1 and S4, observe both sides of the obstacles. In S2, map the northbound leg,
 the bend, and the entire diagonal approach. In S3, drive around the U-shaped
-obstacle far enough to observe a connected route to the goal. For D1–D3, cover
-the passing areas on both sides of the direct route, even though the movers are
-disabled during this step.
+obstacle far enough to observe a connected route to the goal. For D1 and D2,
+cover the passing areas on both sides of the direct route. In D3, map both ways
+around the interior obstacles and the space between the exit barrier and the
+east wall.
 
 Watch the map in RViz as you go. Make sure its coordinates agree with the
 scenario's starting pose and final goal. An arbitrarily shifted or rotated SLAM
@@ -293,7 +295,7 @@ For D3:
 
 ```bash
 ros2 service call /slam_toolbox/serialize_map slam_toolbox/srv/SerializePoseGraph \
-  "{filename: '$PWD/maps/dynamic_blocker_v1'}"
+  "{filename: '$PWD/maps/dynamic_blocker_v2'}"
 ```
 
 A successful service response has `result: 0`. Each saved prefix needs both a
@@ -304,16 +306,13 @@ After saving, stop Terminal 1 with `Ctrl+C` and wait for its processes to exit.
 Repeat this procedure for the next environment. Preserve a copy of an existing
 map before saving a replacement under the same prefix.
 
-The current D1–D3 fixtures have identical static geometry, starting pose, and
-goal. If you have fully mapped that shared background for D1, you may reuse its
-graph for D2 and D3 instead of mapping the same background again. Copy into empty
-target prefixes so both files come from the same mapping session:
+D1 and D2 share the static geometry, starting pose, and goal. You can reuse a
+complete D1 graph for D2. D3 needs a dedicated graph for its interior obstacles.
+Copy into an empty D2 prefix so both files come from the same mapping session.
 
 ```bash
 cp -n maps/dynamic_crossing_v1.posegraph maps/dynamic_head_on_v1.posegraph
 cp -n maps/dynamic_crossing_v1.data maps/dynamic_head_on_v1.data
-cp -n maps/dynamic_crossing_v1.posegraph maps/dynamic_blocker_v1.posegraph
-cp -n maps/dynamic_crossing_v1.data maps/dynamic_blocker_v1.data
 ```
 
 That reuse applies to the current shared static background. A changed world,
@@ -329,7 +328,7 @@ from pathlib import Path
 
 prefixes = [
     'single_obstacle', 'corridor_v2', 'u_world', 'obstacle_world_v2',
-    'dynamic_crossing_v1', 'dynamic_head_on_v1', 'dynamic_blocker_v1',
+    'dynamic_crossing_v1', 'dynamic_head_on_v1', 'dynamic_blocker_v2',
 ]
 missing = [str(Path('maps') / (name + suffix))
            for name in prefixes for suffix in ('.posegraph', '.data')

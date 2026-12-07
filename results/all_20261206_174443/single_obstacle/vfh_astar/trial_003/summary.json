@@ -1,0 +1,19 @@
+{
+  "scenario": "single_obstacle",
+  "mode": "vfh_astar",
+  "trial": 3,
+  "test_id": "S1",
+  "world_version": 1,
+  "outcome": "FAILED",
+  "reason": "stuck_replan_limit",
+  "ready": true,
+  "elapsed_sim_seconds": 33.0,
+  "trajectory_length_m": 1.0077740655055671,
+  "minimum_observed_clearance_m": 0.4643620429920982,
+  "turn_reversals": 0,
+  "stuck_events": 3,
+  "dynamic_obstacles_enabled": false,
+  "dynamic_motion_state": null,
+  "dynamic_diagnostic_samples": 0,
+  "collision_annotation": null
+}

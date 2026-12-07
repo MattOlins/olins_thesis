@@ -12,7 +12,6 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
-NAMES = ['dynamic_crossing', 'dynamic_head_on', 'dynamic_blocker']
 
 
 def trajectory(frames=None, repeat=False):
@@ -59,8 +58,12 @@ def test_open_repeat_and_duplicate_models_are_rejected():
         load_trajectories({'obstacles': [config, config]})
 
 
-@pytest.mark.parametrize('name', NAMES)
-def test_dynamic_fixtures_preserve_static_map_and_collisions(name):
+@pytest.mark.parametrize('name,fixed_count,mover_count', [
+    ('dynamic_crossing', 0, 1),
+    ('dynamic_head_on', 0, 1),
+    ('dynamic_blocker', 4, 2),
+])
+def test_dynamic_fixtures_preserve_arena_and_collisions(name, fixed_count, mover_count):
     scenario = yaml.safe_load((ROOT/'config/scenarios'/f'{name}.yaml').read_text())
     motion = yaml.safe_load((ROOT/scenario['dynamic_obstacles']).read_text())
     schedules = load_trajectories(motion)
@@ -69,11 +72,26 @@ def test_dynamic_fixtures_preserve_static_map_and_collisions(name):
     static_models = {m.get('name'): ET.canonicalize(ET.tostring(m), strip_text=True)
                      for m in baseline.findall('model')}
     models = {m.get('name'): m for m in world.findall('model')}
-    assert len(models) == len(static_models)+len(schedules)
+    interior = models.keys() - static_models.keys() - {item.model for item in schedules}
+    assert len(interior) == fixed_count
+    assert len(schedules) == mover_count
     for model, content in static_models.items():
         assert ET.canonicalize(ET.tostring(models[model]), strip_text=True) == content
     assert scenario['initial_pose'] == [0, 0, 0]
     assert scenario['goal'] == {'frame': 'map', 'x': 4., 'y': 0.}
+    fixed_boxes = []
+    for model_name in interior:
+        model = models[model_name]
+        assert model.find('static').text == 'true'
+        x, y, _, _, _, yaw = [float(v) for v in model.find('pose').text.split()]
+        assert yaw == 0
+        collision = model.find('link/collision/geometry/box/size')
+        visual = model.find('link/visual/geometry/box/size')
+        assert collision.text == visual.text
+        width, depth, _ = [float(v) for v in collision.text.split()]
+        assert abs(x)+width/2 < 4.9
+        assert abs(y)+depth/2 < 4.9
+        fixed_boxes.append((x, y, width, depth))
     for schedule, obstacle in zip(schedules, motion['obstacles']):
         model = models[schedule.model]
         assert model.find('static').text == 'true'
@@ -84,11 +102,16 @@ def test_dynamic_fixtures_preserve_static_map_and_collisions(name):
         visual = model.find('link/visual/geometry/box/size')
         assert collision.text == visual.text
         assert [float(v) for v in collision.text.split()] == obstacle['size']
+        width, depth, _ = obstacle['size']
         for t in range(401):
             pose, _ = schedule.sample(t/10)
-            # Moving geometry stays inside the arena once activated.
-            assert abs(pose[0])+obstacle['size'][0]/2 < 4.9
-            assert abs(pose[1])+obstacle['size'][1]/2 < 4.9
+            x, y, _, yaw = pose
+            assert yaw == 0
+            assert abs(x)+width/2 < 4.9
+            assert abs(y)+depth/2 < 4.9
+            assert all(abs(x-box_x) >= (width+box_width)/2 or
+                       abs(y-box_y) >= (depth+box_depth)/2
+                       for box_x, box_y, box_width, box_depth in fixed_boxes)
 
 
 def test_pose_service_rejection_and_timeout_are_latched():

@@ -98,7 +98,7 @@ difficulty is not established by preserving obstacle counts and dimensions.
 All package checks passed after this change: 64 navigation, 8 bringup, and
 7 runner tests; the three existing template copyright skips remain.
 
-## Dynamic integration checks — November 23, 2026
+## Version 1 dynamic integration checks — November 23, 2026
 
 D1 `dynamic_crossing`, D2 `dynamic_head_on`, and D3 `dynamic_blocker` now have
 collidable moving-box fixtures, deterministic simulation-time schedules, a

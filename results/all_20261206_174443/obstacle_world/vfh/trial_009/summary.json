@@ -1,0 +1,19 @@
+{
+  "scenario": "obstacle_world",
+  "mode": "vfh",
+  "trial": 9,
+  "test_id": "S4",
+  "world_version": 2,
+  "outcome": "FAILED",
+  "reason": "stuck_without_global_planner",
+  "ready": true,
+  "elapsed_sim_seconds": 30.201,
+  "trajectory_length_m": 3.1867876966681847,
+  "minimum_observed_clearance_m": 0.2704107693228223,
+  "turn_reversals": 3,
+  "stuck_events": 1,
+  "dynamic_obstacles_enabled": false,
+  "dynamic_motion_state": null,
+  "dynamic_diagnostic_samples": 0,
+  "collision_annotation": null
+}

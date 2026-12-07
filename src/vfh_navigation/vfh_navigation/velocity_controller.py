@@ -32,18 +32,19 @@ class VelocityController:
             return self.stop(), 'unknown_forward_clearance'
         if not math.isfinite(yaw_rate) or not math.isfinite(dt) or dt <= 0:
             return self.stop(), 'invalid_control_time_or_velocity'
+        forward = np.abs(histogram.angles) <= histogram.sector_width/2+1e-7
+        facing_clear = bool(forward.any() and histogram.observed[forward].all() and
+                            (histogram.density[forward] < c.histogram_threshold).all())
         omega = float(np.clip(c.angular_kp*selected-c.angular_kd*yaw_rate,
                               -c.max_angular_speed, c.max_angular_speed))
-        if abs(selected) < math.radians(5) and abs(goal_angle) < math.radians(5):
+        # A clear sector beside a blocked forward sector can require a small turn.
+        if facing_clear and abs(selected) < math.radians(5) and abs(goal_angle) < math.radians(5):
             omega = 0.0
         limit = c.angular_accel_limit*dt
         omega = float(self.last_angular_command + np.clip(
             omega-self.last_angular_command, -limit, limit))
         self.last_angular_command = omega
         linear = c.max_linear_speed*max(0.0, 1.0-abs(selected)/0.45)
-        forward = np.abs(histogram.angles) <= histogram.sector_width/2+1e-7
-        facing_clear = bool(forward.any() and histogram.observed[forward].all() and
-                            (histogram.density[forward] < c.histogram_threshold).all())
         if not facing_clear:
             linear = 0.0
         if histogram.front_distance < c.stop_distance:

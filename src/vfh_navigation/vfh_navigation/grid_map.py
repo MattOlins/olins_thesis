@@ -106,9 +106,16 @@ class GridMap:
         return 'free' if self.is_free(cell) else 'insufficient_clearance'
 
     def segment_clear(self, start, end):
-        """Check every crossed cell and both sides of diagonal grid corners."""
-        a = np.asarray(transform_point(start, inverse_transform(self.origin)))/self.resolution
-        b = np.asarray(transform_point(end, inverse_transform(self.origin)))/self.resolution
+        """Check the actual swept footprint in map-local coordinates."""
+        inverse = inverse_transform(self.origin)
+        a = np.asarray(transform_point(start, inverse))
+        b = np.asarray(transform_point(end, inverse))
+        if not (np.isfinite(a).all() and np.isfinite(b).all()):
+            return False
+        if self.safe_radius:
+            return self._swept_circle_clear(a, b)
+        # A point robot still needs a supercover check at diagonal corners.
+        a, b = a/self.resolution, b/self.resolution
         cell = np.floor(a).astype(int)
         target = np.floor(b).astype(int)
         delta = b-a
@@ -124,7 +131,7 @@ class GridMap:
             if not self.is_free(tuple(cell)):
                 return False
             if np.array_equal(cell, target):
-                return self._swept_circle_clear(a*self.resolution, b*self.resolution)
+                return True
             if abs(crossing[0]-crossing[1]) < 1e-10:
                 if (not self.is_free((cell[0]+step[0], cell[1])) or
                         not self.is_free((cell[0], cell[1]+step[1]))):
@@ -140,13 +147,13 @@ class GridMap:
     def _swept_circle_clear(self, start, end):
         """Check continuous capsule-to-cell-square clearance in map-local metres."""
         radius, resolution = self.safe_radius, self.resolution
-        if radius == 0:
-            return True  # The supercover test already checked all intersected cells.
         endpoints = np.asarray((start, end))
         limits = np.array((self.width, self.height))*resolution
         if np.any(endpoints < radius) or np.any(endpoints > limits-radius):
             return False
-        low = np.maximum(0, np.floor((endpoints.min(axis=0)-radius)/resolution).astype(int))
+        # Include cells whose upper edge lies exactly on the capsule bounds.
+        low = np.maximum(
+            0, np.ceil((endpoints.min(axis=0)-radius)/resolution).astype(int)-1)
         high = np.minimum((self.width, self.height),
                           np.floor((endpoints.max(axis=0)+radius)/resolution).astype(int)+1)
         yy, xx = np.nonzero(self.obstacles[low[1]:high[1], low[0]:high[0]])
@@ -185,6 +192,9 @@ class GridMap:
         return True
 
     def path_clear(self, points):
-        """Validate route vertices and the segments joining them."""
-        return (bool(points) and all(self.is_free(self.world_to_grid(p)) for p in points)
-                and all(self.segment_clear(a, b) for a, b in zip(points, points[1:])))
+        """Validate the footprint along every segment and at a lone waypoint."""
+        if not points:
+            return False
+        if len(points) == 1:
+            return self.segment_clear(points[0], points[0])
+        return all(self.segment_clear(a, b) for a, b in zip(points, points[1:]))

@@ -1,0 +1,19 @@
+{
+  "scenario": "obstacle_world",
+  "mode": "vfh_astar",
+  "trial": 1,
+  "test_id": "S4",
+  "world_version": 2,
+  "outcome": "TIMEOUT",
+  "reason": "missing_tf_or_invalid_input: Lookup would require extrapolation into the future.  Requested time 159.800000 but the latest data is at time 159.766000, when looking up transform from frame [odom] to frame [base_footprint]",
+  "ready": true,
+  "elapsed_sim_seconds": 180.0,
+  "trajectory_length_m": 2.623267991408414,
+  "minimum_observed_clearance_m": 0.32929639538931404,
+  "turn_reversals": 1,
+  "stuck_events": 0,
+  "dynamic_obstacles_enabled": false,
+  "dynamic_motion_state": null,
+  "dynamic_diagnostic_samples": 0,
+  "collision_annotation": null
+}

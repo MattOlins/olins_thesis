@@ -144,6 +144,22 @@ def test_measured_dt_damping_and_reset():
     assert damped.angular < 0
 
 
+def test_alignment_deadband_keeps_turn_when_forward_sector_is_blocked():
+    controller = VFHController()
+    histogram = controller.histogram.build(scan())
+    selected = -histogram.sector_width/2
+    goal = math.radians(-3)
+    command, _ = controller.velocity.command(selected, goal, 0., histogram, .1)
+    assert command.linear > 0 and command.angular == 0
+
+    density = histogram.density.copy()
+    density[np.argmin(abs(histogram.angles + selected))] = 1.
+    blocked = replace(histogram, density=density)
+    command, reason = controller.velocity.command(selected, goal, 0., blocked, .1)
+    assert reason == 'turning_to_clear_sector'
+    assert command.linear == 0 and command.angular < 0
+
+
 def test_heading_memory_stays_in_odom():
     controller = VFHController()
     histogram = controller.histogram.build(scan())
@@ -316,6 +332,22 @@ def test_map_revision_supersedes_search_result():
     navigator.set_map(grid(values))
     navigator.step(*args, .1, Pose2D(1, 1), (8, 1), Pose2D())
     assert not navigator.follower.path
+
+
+def test_transient_input_wait_preserves_plan_failure_reason():
+    navigator = Navigator(NavigationConfig(), 'vfh_astar', ImmediateWorker())
+    values = np.zeros((60, 100))
+    values[10, 10] = -1
+    navigator.set_map(grid(values))
+    pose = Pose2D(1.05, 1.05)
+    args = (scan(), pose, 0., (8., 1.), .1)
+    navigator.step(*args, 0., pose, (8., 1.), Pose2D())
+    blocked = navigator.step(*args, .1, pose, (8., 1.), Pose2D())
+    assert (blocked.state, blocked.reason) == ('BLOCKED', 'start_unknown')
+    assert navigator.waiting('missing_tf').state == 'WAITING'
+    recovered = navigator.step(*args, .3, pose, (8., 1.), Pose2D())
+    assert (recovered.state, recovered.reason) == ('BLOCKED', 'start_unknown')
+    assert recovered.local.command == VelocityCommand()
 
 
 def test_repeated_unchanged_stuck_replans_latch_failure():

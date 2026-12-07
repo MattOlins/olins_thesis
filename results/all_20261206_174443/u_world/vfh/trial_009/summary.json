@@ -1,0 +1,19 @@
+{
+  "scenario": "u_world",
+  "mode": "vfh",
+  "trial": 9,
+  "test_id": "S3",
+  "world_version": 1,
+  "outcome": "FAILED",
+  "reason": "stuck_without_global_planner",
+  "ready": true,
+  "elapsed_sim_seconds": 50.907000000000004,
+  "trajectory_length_m": 5.983236998685957,
+  "minimum_observed_clearance_m": 0.2484946897621612,
+  "turn_reversals": 1,
+  "stuck_events": 1,
+  "dynamic_obstacles_enabled": false,
+  "dynamic_motion_state": null,
+  "dynamic_diagnostic_samples": 0,
+  "collision_annotation": null
+}

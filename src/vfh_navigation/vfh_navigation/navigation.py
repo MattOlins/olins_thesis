@@ -34,7 +34,7 @@ class Navigator:
         self.controller = VFHController(config)
         self.progress = ProgressMonitor(config)
         self.follower = PathFollower(config.lookahead_distance)
-        self.worker = worker or PlanningWorker()
+        self.worker = worker or PlanningWorker(tracking_margin=config.safety_margin)
         self.grid = None
         self.map_revision = self.goal_revision = self.path_revision = 0
         self.reset()
@@ -80,9 +80,10 @@ class Navigator:
     def waiting(self, reason):
         """Suspend progress measurements while required inputs are unavailable."""
         self.progress.restart_window()
-        if self.state not in ('FAILED', 'SUCCEEDED'):
-            self.state, self.reason = 'WAITING', reason
-        return NavigationResult(self.controller.stop(reason), self.state, self.reason,
+        if self.state in ('FAILED', 'SUCCEEDED'):
+            return NavigationResult(self.controller.stop(self.reason), self.state, self.reason,
+                                    turn_reversals=self.progress.turn_reversals)
+        return NavigationResult(self.controller.stop(reason), 'WAITING', reason,
                                 turn_reversals=self.progress.turn_reversals)
 
     def _signature(self, path):

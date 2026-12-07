@@ -8,11 +8,12 @@ limits. `vfh_astar` adds a static-map A* route; it does not predict moving objec
 |---|---|---|---|
 | D1 | `dynamic_crossing` | A box repeatedly crosses the robot's route | `maps/dynamic_crossing_v1` |
 | D2 | `dynamic_head_on` | A box approaches head-on, then moves aside | `maps/dynamic_head_on_v1` |
-| D3 | `dynamic_blocker` | A panel enters, holds for three seconds, then clears | `maps/dynamic_blocker_v1` |
+| D3 | `dynamic_blocker` | A panel holds for three seconds and a second box patrols the goal approach | `maps/dynamic_blocker_v2` |
 
-All three have the same static arena as `open_field`, start `(0, 0, 0)`, and goal
-`(4, 0)`. Collidable moving boxes start parked outside the arena. They enter their
-initial scenario pose only after navigation has scan, odometry, map, and TF ready.
+All three start at `(0, 0, 0)` with goal `(4, 0)`. D1 and D2 share the static
+layout of `open_field`. D3 adds two staggered barriers and two islands inside the
+arena, so it needs its own saved graph. The movers start parked outside the arena.
+They enter their initial pose after navigation has scan, odometry, map, and TF ready.
 The motion schedule then uses elapsed simulation time continuously, including
 replanning and local stops. It restarts for each fresh episode. Motions are
 kinematically commanded through Gazebo pose services, not force-driven actors.
@@ -68,10 +69,9 @@ ros2 service call /slam_toolbox/serialize_map slam_toolbox/srv/SerializePoseGrap
 
 Stop mapping and teleoperation. Repeat the mapping launch and serialization for
 `dynamic_head_on` / `dynamic_head_on_v1`, then `dynamic_blocker` /
-`dynamic_blocker_v1`. Each prefix needs both `.posegraph` and `.data` files.
-Because their static backgrounds are identical, a verified complete static graph
-with matching coordinates may also be reused under the three prefixes. Do not
-serialize movers into the static map. A PGM/YAML map is not a serialized SLAM graph.
+`dynamic_blocker_v2`. Each prefix needs both `.posegraph` and `.data` files.
+D1 and D2 can share one verified graph. For D3, map both ways around the interior
+barriers and the goal approach with both movers disabled.
 
 ## Run and log each mode
 
@@ -128,7 +128,7 @@ ros2 launch my_robot_bringup navigation.launch.py \
 
 ros2 launch my_robot_bringup navigation.launch.py \
   scenario:=dynamic_blocker navigation_mode:=vfh slam_mode:=localization \
-  saved_pose_graph:="$PWD/maps/dynamic_blocker_v1" dynamic_obstacles_enabled:=true
+  saved_pose_graph:="$PWD/maps/dynamic_blocker_v2" dynamic_obstacles_enabled:=true
 ```
 
 `dynamic_obstacles_enabled:=auto` is the default: enable for dynamic scenarios

@@ -155,6 +155,86 @@
         </visual>
       </link>
     </model>
+    <model name="entry_barrier">
+      <static>true</static>
+      <pose>1.05 1.4 0.5 0 0 0</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry>
+            <box><size>0.3 2.2 1.0</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>0.3 2.2 1.0</size></box>
+          </geometry>
+          <material>
+            <ambient>0.20 0.38 0.54 1</ambient>
+            <diffuse>0.20 0.38 0.54 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="exit_barrier">
+      <static>true</static>
+      <pose>3.25 -1.0 0.5 0 0 0</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry>
+            <box><size>0.3 2.5 1.0</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>0.3 2.5 1.0</size></box>
+          </geometry>
+          <material>
+            <ambient>0.20 0.38 0.54 1</ambient>
+            <diffuse>0.20 0.38 0.54 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="north_island">
+      <static>true</static>
+      <pose>2.35 2.55 0.5 0 0 0</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry>
+            <box><size>0.8 0.9 1.0</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>0.8 0.9 1.0</size></box>
+          </geometry>
+          <material>
+            <ambient>0.32 0.42 0.48 1</ambient>
+            <diffuse>0.32 0.42 0.48 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="south_island">
+      <static>true</static>
+      <pose>0.8 -2.5 0.5 0 0 0</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry>
+            <box><size>1.15 0.85 1.0</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>1.15 0.85 1.0</size></box>
+          </geometry>
+          <material>
+            <ambient>0.32 0.42 0.48 1</ambient>
+            <diffuse>0.32 0.42 0.48 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
     <model name="moving_obstacle">
       <static>true</static>
       <pose>0 -8 0.5 0 0 0</pose>
@@ -177,6 +257,26 @@
             </box>
           </geometry>
         </collision>
+      </link>
+    </model>
+    <model name="exit_patrol">
+      <static>true</static>
+      <pose>1.5 -8 0.5 0 0 0</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry>
+            <box><size>0.5 0.5 1.0</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>0.5 0.5 1.0</size></box>
+          </geometry>
+          <material>
+            <ambient>0.94 0.65 0.20 1</ambient>
+            <diffuse>0.94 0.65 0.20 1</diffuse>
+          </material>
+        </visual>
       </link>
     </model>
   </world>

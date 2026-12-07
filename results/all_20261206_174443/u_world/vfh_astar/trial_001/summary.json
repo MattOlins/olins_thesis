@@ -1,0 +1,19 @@
+{
+  "scenario": "u_world",
+  "mode": "vfh_astar",
+  "trial": 1,
+  "test_id": "S3",
+  "world_version": 1,
+  "outcome": "FAILED",
+  "reason": "stuck_replan_limit",
+  "ready": true,
+  "elapsed_sim_seconds": 56.381,
+  "trajectory_length_m": 2.954171258517716,
+  "minimum_observed_clearance_m": 0.31111824049623177,
+  "turn_reversals": 1,
+  "stuck_events": 4,
+  "dynamic_obstacles_enabled": false,
+  "dynamic_motion_state": null,
+  "dynamic_diagnostic_samples": 0,
+  "collision_annotation": null
+}

@@ -1,0 +1,7 @@
+scenario,mode,trial,test_id,world_version,outcome,reason,ready,elapsed_sim_seconds,trajectory_length_m,minimum_observed_clearance_m,turn_reversals,stuck_events,dynamic_obstacles_enabled,dynamic_motion_state,dynamic_diagnostic_samples,collision_annotation
+single_obstacle,vfh,1,S1,1,SUCCEEDED,goal_reached,True,33.300000000000004,4.320795483507219,0.3553419173353936,1,0,False,,0,
+single_obstacle,vfh_astar,1,S1,1,FAILED,stuck_replan_limit,True,28.3,1.0075580357032479,0.4645658101596743,0,3,False,,0,
+single_obstacle,vfh_astar,2,S1,1,FAILED,stuck_replan_limit,True,28.3,1.0074346124085867,0.46463124648881887,0,3,False,,0,
+single_obstacle,vfh,2,S1,1,SUCCEEDED,goal_reached,True,33.2,4.334719334315018,0.35564284378639727,1,0,False,,0,
+single_obstacle,vfh,3,S1,1,SUCCEEDED,goal_reached,True,33.4,4.359955426997074,0.35552772410888916,1,0,False,,0,
+single_obstacle,vfh_astar,3,S1,1,FAILED,stuck_replan_limit,True,38.9,1.0078575073312004,0.4643282251657553,0,3,False,,0,
