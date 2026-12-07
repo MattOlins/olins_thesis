@@ -1,0 +1,17 @@
+name: dynamic_blocker
+test_id: D3
+world_version: 2
+description: Staggered barriers and islands with a temporary panel and a box patrolling
+  the goal approach.
+world: dynamic_blocker.sdf
+initial_pose:
+- 0.0
+- 0.0
+- 0.0
+goal:
+  frame: map
+  x: 4.0
+  y: 0.0
+timeout: 180.0
+saved_pose_graph: maps/dynamic_blocker_v2
+dynamic_obstacles: /home/user/vfh_adaptive/results/all_20261206_192905/dynamic_blocker/vfh/trial_009/dynamic_obstacles.yaml

@@ -1,0 +1,19 @@
+{
+  "scenario": "single_obstacle",
+  "mode": "vfh_astar",
+  "trial": 5,
+  "test_id": "S1",
+  "world_version": 1,
+  "outcome": "SUCCEEDED",
+  "reason": "goal_reached",
+  "ready": true,
+  "elapsed_sim_seconds": 31.800000000000004,
+  "trajectory_length_m": 4.284071260746642,
+  "minimum_observed_clearance_m": 0.3175229462285066,
+  "turn_reversals": 2,
+  "stuck_events": 0,
+  "dynamic_obstacles_enabled": false,
+  "dynamic_motion_state": null,
+  "dynamic_diagnostic_samples": 0,
+  "collision_annotation": null
+}

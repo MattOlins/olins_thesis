@@ -1,0 +1,25 @@
+{
+  "scenario": "dynamic_head_on",
+  "mode": "vfh_astar",
+  "trial": 2,
+  "test_id": "D2",
+  "world_version": 1,
+  "scenario_hash": "40dc92f141b3c61ecff7240f6bfee9a644759104d8bf9d54041157090ded45f8",
+  "config_hash": "44de4e80e881191793774f621896d8fd3cf95878c857acf792fdc21036117c2e",
+  "launch_scenario_hash": "8b51325a1bd2ee873e907ba0f9ac09ea5d26157fa3671ee9604758faf05da9da",
+  "world_hash": "b1104f877a794602ae5bdf5f412a2865f77c9d2f462d87bdfe2fd6fda03b627f",
+  "robot_hash": "90f7621392350a7fc0ec13ecb62dbbe2e12d440f435a4b9dd4fb5cdad0ec0fb9",
+  "slam_config_hash": "4d159cd20a5708ee2b21f18dd536072e634ba1320dd8d2cd87a0d56ce173cb4e",
+  "map_hashes": {
+    "/home/user/vfh_adaptive/maps/dynamic_head_on_v1.posegraph": "0921b530ceab153a8a9a7ab737d9a9a034730721eaba5ca459d2154ede692aa5",
+    "/home/user/vfh_adaptive/maps/dynamic_head_on_v1.data": "90667079d051924af83ceea9f55076f87559a5d87095e639afbd80f0c34530ea"
+  },
+  "dynamic_obstacles_enabled": true,
+  "dynamic_config_hash": "6cfdaecd486aedc42c956a441d4923281a26593f53ab3851ec993053d9685782",
+  "dynamic_config_source": "/home/user/vfh_adaptive/install/my_robot_bringup/share/my_robot_bringup/config/dynamics/dynamic_head_on.yaml",
+  "dynamic_config_snapshot": "dynamic_obstacles.yaml",
+  "dynamic_diagnostics_timeout_s": 1.0,
+  "dynamic_pose_note": "Motion diagnostics are service-acknowledged target poses, not measured obstacle ground truth.",
+  "collision_annotation": null,
+  "collision_note": "Not measured automatically; scan clearance is not collision truth."
+}

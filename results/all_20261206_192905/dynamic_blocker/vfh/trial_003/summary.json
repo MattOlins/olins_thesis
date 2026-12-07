@@ -1,0 +1,19 @@
+{
+  "scenario": "dynamic_blocker",
+  "mode": "vfh",
+  "trial": 3,
+  "test_id": "D3",
+  "world_version": 2,
+  "outcome": "FAILED",
+  "reason": "stuck_without_global_planner",
+  "ready": true,
+  "elapsed_sim_seconds": 22.006999999999998,
+  "trajectory_length_m": 2.0676263072775254,
+  "minimum_observed_clearance_m": 0.2758937943785154,
+  "turn_reversals": 2,
+  "stuck_events": 1,
+  "dynamic_obstacles_enabled": true,
+  "dynamic_motion_state": "ACTIVE",
+  "dynamic_diagnostic_samples": 250,
+  "collision_annotation": null
+}

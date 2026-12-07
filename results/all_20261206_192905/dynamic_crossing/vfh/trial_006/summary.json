@@ -1,0 +1,19 @@
+{
+  "scenario": "dynamic_crossing",
+  "mode": "vfh",
+  "trial": 6,
+  "test_id": "D1",
+  "world_version": 1,
+  "outcome": "FAILED",
+  "reason": "stuck_without_global_planner",
+  "ready": true,
+  "elapsed_sim_seconds": 13.405000000000001,
+  "trajectory_length_m": 1.5771698528682694,
+  "minimum_observed_clearance_m": 0.05194220224005497,
+  "turn_reversals": 0,
+  "stuck_events": 1,
+  "dynamic_obstacles_enabled": true,
+  "dynamic_motion_state": "ACTIVE",
+  "dynamic_diagnostic_samples": 164,
+  "collision_annotation": null
+}

@@ -1,0 +1,19 @@
+{
+  "scenario": "dynamic_blocker",
+  "mode": "vfh_astar",
+  "trial": 4,
+  "test_id": "D3",
+  "world_version": 2,
+  "outcome": "SUCCEEDED",
+  "reason": "goal_reached",
+  "ready": true,
+  "elapsed_sim_seconds": 79.4,
+  "trajectory_length_m": 6.2810105541006385,
+  "minimum_observed_clearance_m": -0.14674957351027082,
+  "turn_reversals": 4,
+  "stuck_events": 4,
+  "dynamic_obstacles_enabled": true,
+  "dynamic_motion_state": "ACTIVE",
+  "dynamic_diagnostic_samples": 828,
+  "collision_annotation": null
+}

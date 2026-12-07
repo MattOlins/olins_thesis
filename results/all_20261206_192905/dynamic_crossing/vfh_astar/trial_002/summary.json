@@ -1,0 +1,19 @@
+{
+  "scenario": "dynamic_crossing",
+  "mode": "vfh_astar",
+  "trial": 2,
+  "test_id": "D1",
+  "world_version": 1,
+  "outcome": "SUCCEEDED",
+  "reason": "goal_reached",
+  "ready": true,
+  "elapsed_sim_seconds": 32.3,
+  "trajectory_length_m": 3.850798759935027,
+  "minimum_observed_clearance_m": 0.03074755483311198,
+  "turn_reversals": 1,
+  "stuck_events": 2,
+  "dynamic_obstacles_enabled": true,
+  "dynamic_motion_state": "ACTIVE",
+  "dynamic_diagnostic_samples": 354,
+  "collision_annotation": null
+}

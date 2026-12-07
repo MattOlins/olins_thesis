@@ -1,0 +1,195 @@
+sim_time,state,reason,scenario,elapsed,poses,cycle,pose_evidence
+0.0,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.0,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.0,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.0,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.0,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.0,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.0,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.0,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.0,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.0,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.0,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.0,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.0,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.0,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.0,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.0,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.0,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.0,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.0,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.002,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.002,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.002,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.052,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.15,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.248,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.347,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.447,WAITING,waiting_for_navigation,dynamic_head_on,0.0,{},{},service_acknowledged_commands_not_ground_truth
+0.448,WAITING,waiting_for_navigation,dynamic_head_on,0.0010000000000000009,{},{},service_acknowledged_commands_not_ground_truth
+0.546,ACTIVE,pose_commands_acknowledged,dynamic_head_on,0.09900000000000003,"{""moving_obstacle"": [3.4, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+0.646,ACTIVE,pose_commands_acknowledged,dynamic_head_on,0.199,"{""moving_obstacle"": [3.388120000000018, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+0.745,ACTIVE,pose_commands_acknowledged,dynamic_head_on,0.298,"{""moving_obstacle"": [3.3761200000000366, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+0.845,ACTIVE,pose_commands_acknowledged,dynamic_head_on,0.39799999999999996,"{""moving_obstacle"": [3.3642400000000547, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+0.946,ACTIVE,pose_commands_acknowledged,dynamic_head_on,0.49899999999999994,"{""moving_obstacle"": [3.3522400000000734, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+1.044,ACTIVE,pose_commands_acknowledged,dynamic_head_on,0.597,"{""moving_obstacle"": [3.340120000000092, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+1.143,ACTIVE,pose_commands_acknowledged,dynamic_head_on,0.696,"{""moving_obstacle"": [3.32836000000011, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+1.242,ACTIVE,pose_commands_acknowledged,dynamic_head_on,0.7949999999999999,"{""moving_obstacle"": [3.316480000000128, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+1.342,ACTIVE,pose_commands_acknowledged,dynamic_head_on,0.895,"{""moving_obstacle"": [3.3046000000001468, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+1.441,ACTIVE,pose_commands_acknowledged,dynamic_head_on,0.994,"{""moving_obstacle"": [3.292600000000165, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+1.541,ACTIVE,pose_commands_acknowledged,dynamic_head_on,1.0939999999999999,"{""moving_obstacle"": [3.2807200000001835, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+1.6400000000000001,ACTIVE,pose_commands_acknowledged,dynamic_head_on,1.1929999999999998,"{""moving_obstacle"": [3.2687200000002017, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+1.7389999999999999,ACTIVE,pose_commands_acknowledged,dynamic_head_on,1.292,"{""moving_obstacle"": [3.2568400000002202, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+1.838,ACTIVE,pose_commands_acknowledged,dynamic_head_on,1.391,"{""moving_obstacle"": [3.2449600000002383, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+1.938,ACTIVE,pose_commands_acknowledged,dynamic_head_on,1.4909999999999999,"{""moving_obstacle"": [3.233080000000257, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+2.038,ACTIVE,pose_commands_acknowledged,dynamic_head_on,1.5909999999999997,"{""moving_obstacle"": [3.221080000000275, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+2.137,ACTIVE,pose_commands_acknowledged,dynamic_head_on,1.69,"{""moving_obstacle"": [3.2090800000002937, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+2.2359999999999998,ACTIVE,pose_commands_acknowledged,dynamic_head_on,1.7890000000000001,"{""moving_obstacle"": [3.197200000000312, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+2.336,ACTIVE,pose_commands_acknowledged,dynamic_head_on,1.8889999999999998,"{""moving_obstacle"": [3.1853200000003303, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+2.434,ACTIVE,pose_commands_acknowledged,dynamic_head_on,1.987,"{""moving_obstacle"": [3.1733200000003485, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+2.534,ACTIVE,pose_commands_acknowledged,dynamic_head_on,2.0869999999999997,"{""moving_obstacle"": [3.1615600000003665, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+2.633,ACTIVE,pose_commands_acknowledged,dynamic_head_on,2.186,"{""moving_obstacle"": [3.149560000000385, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+2.732,ACTIVE,pose_commands_acknowledged,dynamic_head_on,2.285,"{""moving_obstacle"": [3.1376800000004037, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+2.831,ACTIVE,pose_commands_acknowledged,dynamic_head_on,2.384,"{""moving_obstacle"": [3.125800000000422, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+2.931,ACTIVE,pose_commands_acknowledged,dynamic_head_on,2.484,"{""moving_obstacle"": [3.11392000000044, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+3.031,ACTIVE,pose_commands_acknowledged,dynamic_head_on,2.584,"{""moving_obstacle"": [3.1019200000004585, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+3.13,ACTIVE,pose_commands_acknowledged,dynamic_head_on,2.683,"{""moving_obstacle"": [3.089920000000477, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+3.23,ACTIVE,pose_commands_acknowledged,dynamic_head_on,2.783,"{""moving_obstacle"": [3.0780400000004953, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+3.329,ACTIVE,pose_commands_acknowledged,dynamic_head_on,2.882,"{""moving_obstacle"": [3.066040000000514, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+3.427,ACTIVE,pose_commands_acknowledged,dynamic_head_on,2.98,"{""moving_obstacle"": [3.054160000000532, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+3.526,ACTIVE,pose_commands_acknowledged,dynamic_head_on,3.0789999999999997,"{""moving_obstacle"": [3.04240000000055, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+3.625,ACTIVE,pose_commands_acknowledged,dynamic_head_on,3.178,"{""moving_obstacle"": [3.0305200000005685, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+3.724,ACTIVE,pose_commands_acknowledged,dynamic_head_on,3.277,"{""moving_obstacle"": [3.0186400000005866, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+3.823,ACTIVE,pose_commands_acknowledged,dynamic_head_on,3.376,"{""moving_obstacle"": [3.0067600000006047, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+3.923,ACTIVE,pose_commands_acknowledged,dynamic_head_on,3.476,"{""moving_obstacle"": [2.9948800000006233, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+4.023,ACTIVE,pose_commands_acknowledged,dynamic_head_on,3.5759999999999996,"{""moving_obstacle"": [2.982880000000642, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+4.122,ACTIVE,pose_commands_acknowledged,dynamic_head_on,3.675,"{""moving_obstacle"": [2.97088000000066, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+4.222,ACTIVE,pose_commands_acknowledged,dynamic_head_on,3.7750000000000004,"{""moving_obstacle"": [2.9590000000006786, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+4.321,ACTIVE,pose_commands_acknowledged,dynamic_head_on,3.8739999999999997,"{""moving_obstacle"": [2.947000000000697, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+4.42,ACTIVE,pose_commands_acknowledged,dynamic_head_on,3.973,"{""moving_obstacle"": [2.9351200000007154, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+4.519,ACTIVE,pose_commands_acknowledged,dynamic_head_on,4.072,"{""moving_obstacle"": [2.9232400000007335, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+4.617,ACTIVE,pose_commands_acknowledged,dynamic_head_on,4.17,"{""moving_obstacle"": [2.9113600000007516, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+4.717,ACTIVE,pose_commands_acknowledged,dynamic_head_on,4.27,"{""moving_obstacle"": [2.8996000000007696, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+4.816,ACTIVE,pose_commands_acknowledged,dynamic_head_on,4.369,"{""moving_obstacle"": [2.887600000000788, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+4.915,ACTIVE,pose_commands_acknowledged,dynamic_head_on,4.468,"{""moving_obstacle"": [2.8757200000008067, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+5.014,ACTIVE,pose_commands_acknowledged,dynamic_head_on,4.567,"{""moving_obstacle"": [2.863840000000825, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+5.114,ACTIVE,pose_commands_acknowledged,dynamic_head_on,4.667,"{""moving_obstacle"": [2.851960000000843, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+5.213,ACTIVE,pose_commands_acknowledged,dynamic_head_on,4.766,"{""moving_obstacle"": [2.8399600000008616, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+5.314,ACTIVE,pose_commands_acknowledged,dynamic_head_on,4.867,"{""moving_obstacle"": [2.82808000000088, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+5.413,ACTIVE,pose_commands_acknowledged,dynamic_head_on,4.966,"{""moving_obstacle"": [2.8159600000008984, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+5.513,ACTIVE,pose_commands_acknowledged,dynamic_head_on,5.066,"{""moving_obstacle"": [2.8040800000009165, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+5.6129999999999995,ACTIVE,pose_commands_acknowledged,dynamic_head_on,5.166,"{""moving_obstacle"": [2.792080000000935, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+5.713,ACTIVE,pose_commands_acknowledged,dynamic_head_on,5.266,"{""moving_obstacle"": [2.780080000000954, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+5.811,ACTIVE,pose_commands_acknowledged,dynamic_head_on,5.364,"{""moving_obstacle"": [2.768080000000972, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+5.909,ACTIVE,pose_commands_acknowledged,dynamic_head_on,5.462,"{""moving_obstacle"": [2.75632000000099, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+6.009,ACTIVE,pose_commands_acknowledged,dynamic_head_on,5.562,"{""moving_obstacle"": [2.7445600000010084, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+6.109,ACTIVE,pose_commands_acknowledged,dynamic_head_on,5.662,"{""moving_obstacle"": [2.7325600000010266, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+6.21,ACTIVE,pose_commands_acknowledged,dynamic_head_on,5.763,"{""moving_obstacle"": [2.7205600000010453, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+6.31,ACTIVE,pose_commands_acknowledged,dynamic_head_on,5.8629999999999995,"{""moving_obstacle"": [2.708440000001064, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+6.41,ACTIVE,pose_commands_acknowledged,dynamic_head_on,5.963,"{""moving_obstacle"": [2.6964400000010826, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+6.509,ACTIVE,pose_commands_acknowledged,dynamic_head_on,6.062,"{""moving_obstacle"": [2.684440000001101, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+6.608,ACTIVE,pose_commands_acknowledged,dynamic_head_on,6.161,"{""moving_obstacle"": [2.672560000001119, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+6.708,ACTIVE,pose_commands_acknowledged,dynamic_head_on,6.261,"{""moving_obstacle"": [2.6606800000011375, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+6.805,ACTIVE,pose_commands_acknowledged,dynamic_head_on,6.358,"{""moving_obstacle"": [2.648680000001156, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+6.9030000000000005,ACTIVE,pose_commands_acknowledged,dynamic_head_on,6.4559999999999995,"{""moving_obstacle"": [2.637040000001174, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+7.002,ACTIVE,pose_commands_acknowledged,dynamic_head_on,6.555,"{""moving_obstacle"": [2.625280000001192, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+7.102,ACTIVE,pose_commands_acknowledged,dynamic_head_on,6.655,"{""moving_obstacle"": [2.61340000000121, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+7.201,ACTIVE,pose_commands_acknowledged,dynamic_head_on,6.754,"{""moving_obstacle"": [2.6014000000012283, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+7.301,ACTIVE,pose_commands_acknowledged,dynamic_head_on,6.854,"{""moving_obstacle"": [2.589520000001247, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+7.4,ACTIVE,pose_commands_acknowledged,dynamic_head_on,6.953,"{""moving_obstacle"": [2.5775200000012655, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+7.499,ACTIVE,pose_commands_acknowledged,dynamic_head_on,7.052,"{""moving_obstacle"": [2.5656400000012836, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+7.599,ACTIVE,pose_commands_acknowledged,dynamic_head_on,7.152,"{""moving_obstacle"": [2.553760000001302, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+7.7,ACTIVE,pose_commands_acknowledged,dynamic_head_on,7.253,"{""moving_obstacle"": [2.5417600000013203, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+7.799,ACTIVE,pose_commands_acknowledged,dynamic_head_on,7.352,"{""moving_obstacle"": [2.529640000001339, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+7.898,ACTIVE,pose_commands_acknowledged,dynamic_head_on,7.451,"{""moving_obstacle"": [2.517760000001357, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+7.999,ACTIVE,pose_commands_acknowledged,dynamic_head_on,7.552,"{""moving_obstacle"": [2.5058800000013757, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+8.098,ACTIVE,pose_commands_acknowledged,dynamic_head_on,7.651000000000001,"{""moving_obstacle"": [2.4937600000013944, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+8.197,ACTIVE,pose_commands_acknowledged,dynamic_head_on,7.749999999999999,"{""moving_obstacle"": [2.4818800000014125, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+8.295,ACTIVE,pose_commands_acknowledged,dynamic_head_on,7.848,"{""moving_obstacle"": [2.470000000001431, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+8.394,ACTIVE,pose_commands_acknowledged,dynamic_head_on,7.947,"{""moving_obstacle"": [2.4582400000014486, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+8.494,ACTIVE,pose_commands_acknowledged,dynamic_head_on,8.047,"{""moving_obstacle"": [2.446360000001467, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+8.592,ACTIVE,pose_commands_acknowledged,dynamic_head_on,8.145000000000001,"{""moving_obstacle"": [2.434360000001486, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+8.691,ACTIVE,pose_commands_acknowledged,dynamic_head_on,8.244000000000002,"{""moving_obstacle"": [2.4226000000015038, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+8.79,ACTIVE,pose_commands_acknowledged,dynamic_head_on,8.343,"{""moving_obstacle"": [2.410720000001522, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+8.89,ACTIVE,pose_commands_acknowledged,dynamic_head_on,8.443000000000001,"{""moving_obstacle"": [2.39884000000154, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+8.989,ACTIVE,pose_commands_acknowledged,dynamic_head_on,8.542000000000002,"{""moving_obstacle"": [2.3868400000015586, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+9.089,ACTIVE,pose_commands_acknowledged,dynamic_head_on,8.642000000000001,"{""moving_obstacle"": [2.374960000001577, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+9.187,ACTIVE,pose_commands_acknowledged,dynamic_head_on,8.74,"{""moving_obstacle"": [2.3629600000015953, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+9.287,ACTIVE,pose_commands_acknowledged,dynamic_head_on,8.840000000000002,"{""moving_obstacle"": [2.3512000000016133, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+9.387,ACTIVE,pose_commands_acknowledged,dynamic_head_on,8.940000000000001,"{""moving_obstacle"": [2.3392000000016315, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+9.486,ACTIVE,pose_commands_acknowledged,dynamic_head_on,9.039000000000001,"{""moving_obstacle"": [2.3272000000016506, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+9.586,ACTIVE,pose_commands_acknowledged,dynamic_head_on,9.139000000000001,"{""moving_obstacle"": [2.3153200000016687, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+9.685,ACTIVE,pose_commands_acknowledged,dynamic_head_on,9.238000000000001,"{""moving_obstacle"": [2.303320000001687, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+9.784,ACTIVE,pose_commands_acknowledged,dynamic_head_on,9.337000000000002,"{""moving_obstacle"": [2.291440000001705, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+9.883,ACTIVE,pose_commands_acknowledged,dynamic_head_on,9.436,"{""moving_obstacle"": [2.2795600000017235, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+9.983,ACTIVE,pose_commands_acknowledged,dynamic_head_on,9.536000000000001,"{""moving_obstacle"": [2.267680000001742, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+10.083,ACTIVE,pose_commands_acknowledged,dynamic_head_on,9.636000000000001,"{""moving_obstacle"": [2.2556800000017603, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+10.183,ACTIVE,pose_commands_acknowledged,dynamic_head_on,9.736,"{""moving_obstacle"": [2.243680000001779, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+10.283,ACTIVE,pose_commands_acknowledged,dynamic_head_on,9.836,"{""moving_obstacle"": [2.2316800000017976, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+10.383,ACTIVE,pose_commands_acknowledged,dynamic_head_on,9.936,"{""moving_obstacle"": [2.2196800000018158, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+10.482,ACTIVE,pose_commands_acknowledged,dynamic_head_on,10.035,"{""moving_obstacle"": [2.2076800000018344, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+10.58,ACTIVE,pose_commands_acknowledged,dynamic_head_on,10.133000000000001,"{""moving_obstacle"": [2.1958000000018525, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+10.678,ACTIVE,pose_commands_acknowledged,dynamic_head_on,10.231000000000002,"{""moving_obstacle"": [2.184040000001871, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+10.777,ACTIVE,pose_commands_acknowledged,dynamic_head_on,10.33,"{""moving_obstacle"": [2.172280000001889, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+10.876,ACTIVE,pose_commands_acknowledged,dynamic_head_on,10.429,"{""moving_obstacle"": [2.160400000001907, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+10.975999999999999,ACTIVE,pose_commands_acknowledged,dynamic_head_on,10.529000000000002,"{""moving_obstacle"": [2.148520000001925, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+11.075,ACTIVE,pose_commands_acknowledged,dynamic_head_on,10.628,"{""moving_obstacle"": [2.1365200000019438, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+11.175,ACTIVE,pose_commands_acknowledged,dynamic_head_on,10.728000000000002,"{""moving_obstacle"": [2.1246400000019623, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+11.275,ACTIVE,pose_commands_acknowledged,dynamic_head_on,10.828000000000001,"{""moving_obstacle"": [2.1126400000019805, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+11.375,ACTIVE,pose_commands_acknowledged,dynamic_head_on,10.928,"{""moving_obstacle"": [2.1006400000019987, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+11.474,ACTIVE,pose_commands_acknowledged,dynamic_head_on,11.027000000000001,"{""moving_obstacle"": [2.0886400000020178, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+11.572,ACTIVE,pose_commands_acknowledged,dynamic_head_on,11.125,"{""moving_obstacle"": [2.076760000002036, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+11.671,ACTIVE,pose_commands_acknowledged,dynamic_head_on,11.224,"{""moving_obstacle"": [2.065000000002054, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+11.771,ACTIVE,pose_commands_acknowledged,dynamic_head_on,11.324000000000002,"{""moving_obstacle"": [2.053120000002072, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+11.87,ACTIVE,pose_commands_acknowledged,dynamic_head_on,11.423,"{""moving_obstacle"": [2.0411200000020906, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+11.97,ACTIVE,pose_commands_acknowledged,dynamic_head_on,11.523000000000001,"{""moving_obstacle"": [2.029240000002109, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+12.069,ACTIVE,pose_commands_acknowledged,dynamic_head_on,11.622000000000002,"{""moving_obstacle"": [2.0172400000021273, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+12.169,ACTIVE,pose_commands_acknowledged,dynamic_head_on,11.722000000000001,"{""moving_obstacle"": [2.0053600000021454, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+12.27,ACTIVE,pose_commands_acknowledged,dynamic_head_on,11.823,"{""moving_obstacle"": [1.993360000002164, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+12.369,ACTIVE,pose_commands_acknowledged,dynamic_head_on,11.922,"{""moving_obstacle"": [1.9812400000021826, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+12.468,ACTIVE,pose_commands_acknowledged,dynamic_head_on,12.021,"{""moving_obstacle"": [1.969360000002201, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+12.567,ACTIVE,pose_commands_acknowledged,dynamic_head_on,12.120000000000001,"{""moving_obstacle"": [1.9574800000022194, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+12.665,ACTIVE,pose_commands_acknowledged,dynamic_head_on,12.218,"{""moving_obstacle"": [1.9456000000022375, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+12.764,ACTIVE,pose_commands_acknowledged,dynamic_head_on,12.317,"{""moving_obstacle"": [1.9338400000022555, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+12.864,ACTIVE,pose_commands_acknowledged,dynamic_head_on,12.417000000000002,"{""moving_obstacle"": [1.921960000002274, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+12.963,ACTIVE,pose_commands_acknowledged,dynamic_head_on,12.516,"{""moving_obstacle"": [1.9099600000022925, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+13.063,ACTIVE,pose_commands_acknowledged,dynamic_head_on,12.616000000000001,"{""moving_obstacle"": [1.8980800000023108, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+13.162,ACTIVE,pose_commands_acknowledged,dynamic_head_on,12.715000000000002,"{""moving_obstacle"": [1.8860800000023292, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+13.262,ACTIVE,pose_commands_acknowledged,dynamic_head_on,12.815000000000001,"{""moving_obstacle"": [1.8742000000023473, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+13.361,ACTIVE,pose_commands_acknowledged,dynamic_head_on,12.914000000000001,"{""moving_obstacle"": [1.862200000002366, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+13.46,ACTIVE,pose_commands_acknowledged,dynamic_head_on,13.013000000000002,"{""moving_obstacle"": [1.850320000002384, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+13.56,ACTIVE,pose_commands_acknowledged,dynamic_head_on,13.113000000000001,"{""moving_obstacle"": [1.8384400000024024, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+13.66,ACTIVE,pose_commands_acknowledged,dynamic_head_on,13.213000000000001,"{""moving_obstacle"": [1.8264400000024208, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+13.759,ACTIVE,pose_commands_acknowledged,dynamic_head_on,13.312000000000001,"{""moving_obstacle"": [1.8144400000024394, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+13.86,ACTIVE,pose_commands_acknowledged,dynamic_head_on,13.413,"{""moving_obstacle"": [1.8025600000024575, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+13.96,ACTIVE,pose_commands_acknowledged,dynamic_head_on,13.513000000000002,"{""moving_obstacle"": [1.7904400000024763, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+14.06,ACTIVE,pose_commands_acknowledged,dynamic_head_on,13.613000000000001,"{""moving_obstacle"": [1.7784400000024945, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+14.159,ACTIVE,pose_commands_acknowledged,dynamic_head_on,13.712000000000002,"{""moving_obstacle"": [1.766440000002513, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+14.259,ACTIVE,pose_commands_acknowledged,dynamic_head_on,13.812000000000001,"{""moving_obstacle"": [1.7545600000025314, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+14.359,ACTIVE,pose_commands_acknowledged,dynamic_head_on,13.912,"{""moving_obstacle"": [1.7425600000025498, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+14.457,ACTIVE,pose_commands_acknowledged,dynamic_head_on,14.010000000000002,"{""moving_obstacle"": [1.7305600000025685, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+14.556000000000001,ACTIVE,pose_commands_acknowledged,dynamic_head_on,14.109,"{""moving_obstacle"": [1.7188000000025863, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+14.657,ACTIVE,pose_commands_acknowledged,dynamic_head_on,14.21,"{""moving_obstacle"": [1.7069200000026048, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+14.756,ACTIVE,pose_commands_acknowledged,dynamic_head_on,14.309000000000001,"{""moving_obstacle"": [1.6948000000026235, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+14.856,ACTIVE,pose_commands_acknowledged,dynamic_head_on,14.409,"{""moving_obstacle"": [1.6829200000026416, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+14.956,ACTIVE,pose_commands_acknowledged,dynamic_head_on,14.509,"{""moving_obstacle"": [1.6709200000026603, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+15.056,ACTIVE,pose_commands_acknowledged,dynamic_head_on,14.609,"{""moving_obstacle"": [1.6589200000026787, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+15.155,ACTIVE,pose_commands_acknowledged,dynamic_head_on,14.708,"{""moving_obstacle"": [1.6469200000026971, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+15.254,ACTIVE,pose_commands_acknowledged,dynamic_head_on,14.807,"{""moving_obstacle"": [1.6350400000027154, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+15.353,ACTIVE,pose_commands_acknowledged,dynamic_head_on,14.906,"{""moving_obstacle"": [1.6231600000027337, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+15.452,ACTIVE,pose_commands_acknowledged,dynamic_head_on,15.005,"{""moving_obstacle"": [1.6112800000027518, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+15.552,ACTIVE,pose_commands_acknowledged,dynamic_head_on,15.105,"{""moving_obstacle"": [1.5994000000027702, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+15.651,ACTIVE,pose_commands_acknowledged,dynamic_head_on,15.204,"{""moving_obstacle"": [1.5874000000027886, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+15.751,ACTIVE,pose_commands_acknowledged,dynamic_head_on,15.304,"{""moving_obstacle"": [1.575520000002807, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+15.850999999999999,ACTIVE,pose_commands_acknowledged,dynamic_head_on,15.404000000000002,"{""moving_obstacle"": [1.5635200000028255, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+15.951,ACTIVE,pose_commands_acknowledged,dynamic_head_on,15.504000000000001,"{""moving_obstacle"": [1.5515200000028437, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+16.051,ACTIVE,pose_commands_acknowledged,dynamic_head_on,15.604,"{""moving_obstacle"": [1.5395200000028624, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+16.15,ACTIVE,pose_commands_acknowledged,dynamic_head_on,15.703,"{""moving_obstacle"": [1.5275200000028808, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+16.247,ACTIVE,pose_commands_acknowledged,dynamic_head_on,15.8,"{""moving_obstacle"": [1.5156400000028993, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+16.346,ACTIVE,pose_commands_acknowledged,dynamic_head_on,15.899000000000001,"{""moving_obstacle"": [1.504000000002917, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+16.446,ACTIVE,pose_commands_acknowledged,dynamic_head_on,15.999000000000002,"{""moving_obstacle"": [1.4921200000029353, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+16.545,ACTIVE,pose_commands_acknowledged,dynamic_head_on,16.098000000000003,"{""moving_obstacle"": [1.4801200000029535, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+16.644,ACTIVE,pose_commands_acknowledged,dynamic_head_on,16.197,"{""moving_obstacle"": [1.4682400000029716, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+16.744,ACTIVE,pose_commands_acknowledged,dynamic_head_on,16.297,"{""moving_obstacle"": [1.4563600000029904, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+16.844,ACTIVE,pose_commands_acknowledged,dynamic_head_on,16.397000000000002,"{""moving_obstacle"": [1.4443600000030088, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth
+16.944,ACTIVE,pose_commands_acknowledged,dynamic_head_on,16.497,"{""moving_obstacle"": [1.432360000003027, 0.0, 0.5, 0.0]}","{""moving_obstacle"": 0}",service_acknowledged_commands_not_ground_truth

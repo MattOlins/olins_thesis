@@ -1,0 +1,19 @@
+{
+  "scenario": "u_world",
+  "mode": "vfh_astar",
+  "trial": 2,
+  "test_id": "S3",
+  "world_version": 1,
+  "outcome": "SUCCEEDED",
+  "reason": "goal_reached",
+  "ready": true,
+  "elapsed_sim_seconds": 95.89999999999999,
+  "trajectory_length_m": 12.94647151788651,
+  "minimum_observed_clearance_m": 0.26456869789957554,
+  "turn_reversals": 2,
+  "stuck_events": 0,
+  "dynamic_obstacles_enabled": false,
+  "dynamic_motion_state": null,
+  "dynamic_diagnostic_samples": 0,
+  "collision_annotation": null
+}

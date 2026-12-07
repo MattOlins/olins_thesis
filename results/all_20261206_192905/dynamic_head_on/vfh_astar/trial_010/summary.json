@@ -1,0 +1,19 @@
+{
+  "scenario": "dynamic_head_on",
+  "mode": "vfh_astar",
+  "trial": 10,
+  "test_id": "D2",
+  "world_version": 1,
+  "outcome": "SUCCEEDED",
+  "reason": "goal_reached",
+  "ready": true,
+  "elapsed_sim_seconds": 52.4,
+  "trajectory_length_m": 4.446231064949973,
+  "minimum_observed_clearance_m": -0.14551586748291057,
+  "turn_reversals": 0,
+  "stuck_events": 1,
+  "dynamic_obstacles_enabled": true,
+  "dynamic_motion_state": "ACTIVE",
+  "dynamic_diagnostic_samples": 556,
+  "collision_annotation": null
+}
