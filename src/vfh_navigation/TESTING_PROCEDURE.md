@@ -504,6 +504,67 @@ waypoints from the map. Dynamic trials also require fresh `ACTIVE` mover
 diagnostics. Missing, failed, disabled, or stale motion cannot silently pass as
 a static trial.
 
+### Compare recovery on and off
+
+Both controllers use the same recovery policy. Recovery starts after a stall
+in the progress monitor or when A* rejects the robot's current pose for
+insufficient clearance. An attempt turns in place toward an alternate heading,
+then uses the usual LiDAR clearance checks to drive forward. The three headings
+are a quarter turn to each side and a half turn, relative to the stall heading.
+Each maneuver has 12 active simulation seconds to advance 0.30 m along its
+escape heading. It holds position while the footprint is obstructed or usable
+clearance evidence is unavailable. The controller then resumes navigation and
+requests a fresh route in A* mode. A recovery succeeds when the robot makes
+the configured minimum normal progress and translates that distance after the
+maneuver, or reaches the final goal.
+
+Obstacle IDs are assigned within each episode. A nearby blocking LiDAR hit is
+transformed into odometry coordinates and matched to a previous surface
+location within the inflated robot radius (0.43 m with the shared settings).
+This is a spatial estimate. A moving obstacle can receive multiple IDs and
+surfaces close together can share an ID. A failed maneuver counts against its
+associated obstacle. After an escape, a renewed stall counts against the
+previous obstacle only if the current scan matches that obstacle. The third
+failed attempt attributed to one obstacle ends the episode with
+`FAILED / recovery_failed_same_obstacle`. Unassociated failures contribute to
+the total recovery failure count. Startup errors, loss of dynamic obstacle
+diagnostics, and the normal scenario time limits retain their own outcomes.
+
+`recovery_enabled` defaults to `false` in `vfh_params.yaml`. Pass
+`--recovery` or `--no-recovery` to set the parameter in the snapshot for
+each episode. With neither flag, the runner uses the YAML setting. Use the
+same maps, scenario files, and base parameter file in both conditions.
+
+Run the control batch first:
+
+```bash
+STAMP=$(date +%Y%m%d_%H%M%S)
+RUN_DIR="$PWD/results/recovery_off_$STAMP"
+ros2 run thesis_test compare_navigation \
+  --suite all --modes vfh vfh_astar --trials 10 --no-recovery \
+  --maps-dir "$PWD" --output "$RUN_DIR"
+```
+
+When that batch finishes, run the recovery batch in the same terminal:
+
+```bash
+RUN_DIR="$PWD/results/recovery_on_$STAMP"
+ros2 run thesis_test compare_navigation \
+  --suite all --modes vfh vfh_astar --trials 10 --recovery \
+  --maps-dir "$PWD" --output "$RUN_DIR"
+```
+
+Each batch records 140 episodes. Compare the two `summary.csv` files by
+`scenario`, `mode`, and `recovery_enabled`. For each group, count successes,
+failures, and timeouts. Compare time to goal and trajectory length among
+successful trials, with the success count alongside those metrics. Recovery
+attempts, successes, failures, and the last associated obstacle and its failure
+count are also in the summary. Use each episode's `navigation.csv` to see
+when those counters changed. An episode can end while an attempt is in progress
+or awaiting confirmation, so attempts can exceed successes plus failures.
+Recovery motion contributes to the trial's elapsed time and trajectory length.
+The steering reversal count measures normal tracking.
+
 Let a batch finish normally when possible. `Ctrl+C` stops the current episode
 and writes its available per-episode data. An interrupted episode may be absent
 from the aggregate `summary.csv`, so check its own `summary.json` as well.

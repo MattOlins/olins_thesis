@@ -43,3 +43,4 @@ vfh_node:
     minimum_progress: 0.15
     replan_interval: 1.0
     max_stuck_replans: 3
+    recovery_enabled: false

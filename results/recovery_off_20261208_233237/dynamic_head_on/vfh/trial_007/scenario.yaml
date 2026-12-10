@@ -1,0 +1,16 @@
+name: dynamic_head_on
+test_id: D2
+world_version: 1
+description: Oncoming moving box with room for the robot to pass.
+world: dynamic_head_on.sdf
+initial_pose:
+- 0.0
+- 0.0
+- 0.0
+goal:
+  frame: map
+  x: 4.0
+  y: 0.0
+timeout: 180.0
+saved_pose_graph: maps/dynamic_head_on_v1
+dynamic_obstacles: /home/user/vfh_adaptive/results/recovery_off_20261208_233237/dynamic_head_on/vfh/trial_007/dynamic_obstacles.yaml

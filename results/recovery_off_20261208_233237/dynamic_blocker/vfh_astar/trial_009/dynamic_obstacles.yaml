@@ -1,0 +1,60 @@
+# Time is seconds since first navigation readiness, not simulator startup.
+# Poses are kinematic set_pose commands; there is no dynamic prediction.
+scenario: dynamic_blocker
+world: vfh_world
+update_rate: 10.0
+service_timeout: 2.0
+startup_timeout: 30.0
+obstacles:
+- model: moving_obstacle
+  size:
+  - 0.4
+  - 1.2
+  - 1.0
+  parked_pose:
+  - 0.0
+  - -8.0
+  - 0.5
+  - 0.0
+  repeat: false
+  keyframes:
+  - - 0
+    - 2.2
+    - -2
+    - 0.5
+    - 0
+  - - 5
+    - 2.2
+    - -2
+    - 0.5
+    - 0
+  - - 11
+    - 2.2
+    - 0
+    - 0.5
+    - 0
+  - - 14
+    - 2.2
+    - 0
+    - 0.5
+    - 0
+  - - 20
+    - 2.2
+    - -2
+    - 0.5
+    - 0
+  - - 40
+    - 2.2
+    - -2
+    - 0.5
+    - 0
+- model: exit_patrol
+  size: [0.5, 0.5, 1.0]
+  parked_pose: [1.5, -8.0, 0.5, 0.0]
+  repeat: true
+  keyframes:
+  - [0, 3.85, 2.8, 0.5, 0]
+  - [13, 3.85, 2.8, 0.5, 0]
+  - [25, 3.85, 0.85, 0.5, 0]
+  - [35, 3.85, 2.8, 0.5, 0]
+  - [40, 3.85, 2.8, 0.5, 0]

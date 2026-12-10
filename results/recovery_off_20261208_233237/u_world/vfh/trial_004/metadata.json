@@ -1,0 +1,26 @@
+{
+  "scenario": "u_world",
+  "mode": "vfh",
+  "trial": 4,
+  "test_id": "S3",
+  "world_version": 1,
+  "scenario_hash": "967a871e440d71f3e897b3797d3814e7f72e5985e24345ad252ba9a23c8077ef",
+  "config_hash": "133f107ff2ebe60e717580db216f95d016bb44c26abb5327cf16163f94200e82",
+  "recovery_enabled": false,
+  "launch_scenario_hash": "967a871e440d71f3e897b3797d3814e7f72e5985e24345ad252ba9a23c8077ef",
+  "world_hash": "56a96095cd38d28fb7fa21ef494b67554c34cdb15e74f87d804c7870530a5119",
+  "robot_hash": "90f7621392350a7fc0ec13ecb62dbbe2e12d440f435a4b9dd4fb5cdad0ec0fb9",
+  "slam_config_hash": "4d159cd20a5708ee2b21f18dd536072e634ba1320dd8d2cd87a0d56ce173cb4e",
+  "map_hashes": {
+    "/home/user/vfh_adaptive/maps/u_world.posegraph": "7ac4f6cb5476efd2206c84dc56ed13745f50a46e87951fde7aa72549f2543192",
+    "/home/user/vfh_adaptive/maps/u_world.data": "550b5e6738d93fac4a75f9877bdf206cfd347bdf8b9066db029384129a57dbc1"
+  },
+  "dynamic_obstacles_enabled": false,
+  "dynamic_config_hash": null,
+  "dynamic_config_source": null,
+  "dynamic_config_snapshot": null,
+  "dynamic_diagnostics_timeout_s": 1.0,
+  "dynamic_pose_note": "Motion diagnostics are service-acknowledged target poses, not measured obstacle ground truth.",
+  "collision_annotation": null,
+  "collision_note": "Not measured automatically; scan clearance is not collision truth."
+}

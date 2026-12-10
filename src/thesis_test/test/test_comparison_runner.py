@@ -45,6 +45,36 @@ def test_csv_preserves_union_of_diagnostic_fields(tmp_path):
     assert rows[1]['reason'] == 'stuck'
 
 
+def test_recovery_snapshot_keeps_other_ros_parameters(tmp_path):
+    source = tmp_path/'params.yaml'
+    source.write_text("""# Custom ROS parameters
+vfh_node:
+  ros__parameters:
+    recovery_enabled: true
+    max_linear_speed: 0.2
+/**:
+  ros__parameters:
+    recovery_enabled: false
+    use_sim_time: true
+other_node:
+  ros__parameters:
+    recovery_enabled: true
+""")
+    original = source.read_bytes()
+    destination = tmp_path/'trial.yaml'
+
+    assert comparison_runner.snapshot_navigation_params(source, destination, None) is False
+    assert destination.read_bytes() == original
+
+    assert comparison_runner.snapshot_navigation_params(source, destination, True) is True
+    config = yaml.safe_load(destination.read_text())
+    assert config['vfh_node']['ros__parameters'] == {
+        'recovery_enabled': True, 'max_linear_speed': .2}
+    assert config['/**']['ros__parameters'] == {'recovery_enabled': True, 'use_sim_time': True}
+    assert config['other_node']['ros__parameters'] == {'recovery_enabled': True}
+    assert source.read_bytes() == original
+
+
 def test_distance_clearance_and_stuck_metrics_are_independent():
     rclpy.init()
     observer = EpisodeObserver()
@@ -74,12 +104,51 @@ def test_distance_clearance_and_stuck_metrics_are_independent():
         observer.state_callback(diagnostics)
         assert observer.stuck_events == 1
         assert observer.minimum_clearance == pytest.approx(.45)
+        assert observer.recovery['recovery_attempts'] == 0
+        assert observer.diagnostics[-1]['recovery_enabled'] == 'false'
     finally:
         observer.destroy_node()
         rclpy.shutdown()
 
 
-def test_default_suite_runs_requested_s1_through_s4(tmp_path, monkeypatch):
+def test_recovery_diagnostics_start_timing_and_keep_episode_totals():
+    rclpy.init()
+    observer = EpisodeObserver(recovery_enabled=True)
+    status = DiagnosticStatus(name='navigation')
+    message = DiagnosticArray(status=[status])
+
+    def publish(state, reason, **fields):
+        status.values = [KeyValue(key=key, value=value) for key, value in {
+            'state': state, 'reason': reason, **fields,
+        }.items()]
+        observer.state_callback(message)
+
+    try:
+        message.header.stamp.sec = 5
+        publish('RECOVERING', 'stuck', recovery_enabled='true', recovery_phase='turning',
+                recovery_attempts='3', recovery_successes='1', recovery_failures='2',
+                recovery_obstacle_failures='2', recovery_obstacle_id='obstacle_1')
+        assert observer.started == 5
+        assert observer.stuck_events == 1
+        assert observer.diagnostics[-1]['recovery_obstacle_failures'] == 2
+        publish('RECOVERING', 'recovery_turning', recovery_attempts='4',
+                recovery_obstacle_failures='0', recovery_obstacle_id='obstacle_2')
+        publish('FAILED', 'recovery_failed_same_obstacle', recovery_attempts='3',
+                recovery_failures='3', recovery_obstacle_failures='1', recovery_phase='failed')
+        assert observer.reason == 'recovery_failed_same_obstacle'
+        assert observer.recovery == {
+            'recovery_enabled': True, 'recovery_attempts': 4, 'recovery_successes': 1,
+            'recovery_failures': 3, 'recovery_obstacle_failures': 1,
+            'recovery_obstacle_id': 'obstacle_2', 'recovery_phase': 'failed',
+        }
+    finally:
+        observer.destroy_node()
+        rclpy.shutdown()
+
+
+@pytest.mark.parametrize('flags,override', [([], None), (['--recovery'], True),
+                                            (['--no-recovery'], False)])
+def test_default_suite_runs_requested_s1_through_s4(tmp_path, monkeypatch, flags, override):
     """Exercise default case selection against the real scenario manifests."""
     source = Path(__file__).resolve().parents[2]
     expected = [('S1', 'single_obstacle'), ('S2', 'corridor'),
@@ -95,6 +164,7 @@ def test_default_suite_runs_requested_s1_through_s4(tmp_path, monkeypatch):
     selected = []
 
     def episode(manifest, mode, trial, args):
+        assert args.recovery is override
         scenario = yaml.safe_load(manifest.read_text())
         selected.append((scenario['test_id'], scenario['name']))
         return {'scenario': scenario['name'], 'test_id': scenario['test_id']}
@@ -106,8 +176,16 @@ def test_default_suite_runs_requested_s1_through_s4(tmp_path, monkeypatch):
     monkeypatch.setattr(comparison_runner.rclpy, 'ok', lambda: True)
     monkeypatch.setattr(comparison_runner.rclpy, 'shutdown', lambda: None)
     comparison_runner.main(['--modes', 'vfh', '--trials', '1',
-                            '--maps-dir', str(tmp_path), '--output', str(tmp_path/'results')])
+                            '--maps-dir', str(tmp_path), '--output', str(tmp_path/'results'),
+                            *flags])
     assert selected == expected
+
+
+def test_recovery_flags_are_mutually_exclusive(tmp_path, monkeypatch):
+    monkeypatch.setattr(comparison_runner, 'get_package_share_directory', lambda _: str(tmp_path))
+    with pytest.raises(SystemExit) as exc:
+        comparison_runner.main(['--output', str(tmp_path), '--recovery', '--no-recovery'])
+    assert exc.value.code == 2
 
 
 def test_dynamic_heartbeat_gates_readiness_and_detects_motion_failure():
@@ -163,21 +241,25 @@ def test_dynamic_episode_copies_schedule_records_motion_and_enables_driver(tmp_p
     for suffix in ('.posegraph', '.data'):
         Path(str(saved)+suffix).write_text('map fixture')
     params = tmp_path/'params.yaml'
-    params.write_text('parameters')
+    params.write_text('vfh_node:\n  ros__parameters:\n    recovery_enabled: true\n')
     args = SimpleNamespace(output=tmp_path/'results', maps_dir=tmp_path,
                            params_file=params, dynamic_timeout=1., headless=True,
-                           readiness_timeout=60.)
+                           readiness_timeout=60., recovery=False)
     actor_diagnostics = [{'sim_time': 2., 'state': 'ACTIVE', 'poses': '{}'}]
     observer = SimpleNamespace(
         sim_time=3., started=1., first_clock=0., state='SUCCEEDED', reason='goal_reached',
         path_length=1., minimum_clearance=.3, turn_reversals=0, stuck_events=0,
+        recovery={'recovery_enabled': False, 'recovery_attempts': 0, 'recovery_successes': 0,
+                  'recovery_failures': 0, 'recovery_obstacle_failures': 0,
+                  'recovery_obstacle_id': '', 'recovery_phase': ''},
         dynamic_state='ACTIVE', motion_diagnostics=actor_diagnostics,
         trajectory=[], diagnostics=[], ready=lambda: True, dynamic_failure=lambda: None,
         destroy_node=lambda: None)
     commands = []
 
     def construct_observer(**kwargs):
-        assert kwargs == {'require_dynamic': True, 'dynamic_timeout': 1.}
+        assert kwargs == {'require_dynamic': True, 'dynamic_timeout': 1.,
+                          'recovery_enabled': False}
         return observer
 
     def start_process(command, **kwargs):
@@ -194,6 +276,8 @@ def test_dynamic_episode_copies_schedule_records_motion_and_enables_driver(tmp_p
     result = comparison_runner.run_episode(scenario_file, 'vfh_astar', 1, args)
     directory = args.output/'dynamic_test/vfh_astar/trial_001'
     assert result['outcome'] == 'SUCCEEDED'
+    assert result['recovery_enabled'] is False
+    assert result['recovery_attempts'] == 0
     assert result['dynamic_obstacles_enabled']
     assert result['dynamic_diagnostic_samples'] == 1
     assert (directory/'dynamic_obstacles.yaml').read_text() == 'fixture'
@@ -203,7 +287,14 @@ def test_dynamic_episode_copies_schedule_records_motion_and_enables_driver(tmp_p
     assert 'ACTIVE' in (directory/'dynamic_obstacles.csv').read_text()
     assert '/dynamic_obstacle_state' in commands[0]
     assert 'dynamic_obstacles_enabled:=true' in commands[1]
+    trial_params = directory/'vfh_params.yaml'
+    assert f'params_file:={trial_params}' in commands[1]
+    assert yaml.safe_load(trial_params.read_text())['vfh_node']['ros__parameters'] == {
+        'recovery_enabled': False}
     metadata = json.loads((directory/'metadata.json').read_text())
+    assert metadata['recovery_enabled'] is False
+    assert metadata['config_hash'] == comparison_runner.file_hash(trial_params)
+    assert metadata['config_hash'] != comparison_runner.file_hash(params)
     assert metadata['dynamic_config_hash'] == comparison_runner.file_hash(
         share/'config/dynamics/test.yaml')
     assert metadata['dynamic_config_snapshot'] == 'dynamic_obstacles.yaml'

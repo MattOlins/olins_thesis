@@ -253,6 +253,7 @@ class VFHNode(Node):
             'map_revision': self.navigator.map_revision,
             'goal_revision': self.navigator.goal_revision,
             'remembered_obstacles': len(self.navigator.controller.obstacle_memory),
+            **self.navigator.recovery.diagnostics(),
         }
         status.values = [KeyValue(key=k, value=str(v)) for k, v in values.items()]
         diagnostics.status = [status]

@@ -34,6 +34,7 @@ TOPICS = ['/clock', '/scan', '/odom', '/cmd_vel', '/map', '/tf', '/tf_static',
 
 STATIC_SCENARIOS = ['single_obstacle', 'corridor', 'u_world', 'obstacle_world']
 DYNAMIC_SCENARIOS = ['dynamic_crossing', 'dynamic_head_on', 'dynamic_blocker']
+RECOVERY_TOTALS = ('recovery_attempts', 'recovery_successes', 'recovery_failures')
 
 
 def dynamic_config(scenario, share):
@@ -48,6 +49,37 @@ def dynamic_config(scenario, share):
 def file_hash(path):
     """Hash experiment artifacts without relying on filenames alone."""
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def snapshot_navigation_params(source, destination, recovery_override):
+    """Save the ROS parameter file that this episode will launch."""
+    content = source.read_bytes()
+    config = yaml.safe_load(content) or {}
+    if not isinstance(config, dict):
+        raise ValueError(f'Expected a ROS parameter mapping in {source}')
+    enabled = False
+    # The launcher uses an unnamespaced node. Matching ROS scopes apply in file order.
+    for name, node in config.items():
+        if name not in ('vfh_node', '/vfh_node', '/**', '/*', '/**/vfh_node', '/**/*'):
+            continue
+        params = node.get('ros__parameters', {})
+        if 'recovery_enabled' in params:
+            enabled = params['recovery_enabled']
+            # A later matching wildcard can override an exact node scope in ROS.
+            if recovery_override is not None:
+                config[name] = {**node, 'ros__parameters': {
+                    **params, 'recovery_enabled': recovery_override}}
+    if recovery_override is None:
+        if not isinstance(enabled, bool):
+            raise ValueError(f'recovery_enabled must be a boolean in {source}')
+        destination.write_bytes(content)
+        return enabled
+    node_key = '/vfh_node' if '/vfh_node' in config else 'vfh_node'
+    node = config.get(node_key, {})
+    config[node_key] = {**node, 'ros__parameters': {
+        **node.get('ros__parameters', {}), 'recovery_enabled': recovery_override}}
+    destination.write_text(yaml.safe_dump(config, sort_keys=False))
+    return recovery_override
 
 
 def stop_process(process):
@@ -73,7 +105,7 @@ def stop_process(process):
 class EpisodeObserver(Node):
     """Observe readiness and outcome without changing navigation decisions."""
 
-    def __init__(self, require_dynamic=False, dynamic_timeout=1.0):
+    def __init__(self, require_dynamic=False, dynamic_timeout=1.0, recovery_enabled=False):
         super().__init__('comparison_observer', parameter_overrides=[
             Parameter('use_sim_time', value=True)])
         self.sim_time = self.first_clock = self.started = None
@@ -84,6 +116,10 @@ class EpisodeObserver(Node):
         self.minimum_clearance = math.inf
         self.turn_reversals = self.stuck_events = 0
         self.last_reason = None
+        self.recovery = {
+            'recovery_enabled': recovery_enabled, **dict.fromkeys(RECOVERY_TOTALS, 0),
+            'recovery_obstacle_failures': 0, 'recovery_obstacle_id': '', 'recovery_phase': '',
+        }
         self.trajectory = []
         self.diagnostics = []
         self.require_dynamic = require_dynamic
@@ -142,7 +178,8 @@ class EpisodeObserver(Node):
             values = {entry.key: entry.value for entry in status.values}
             self.state, self.reason = values['state'], values['reason']
             stamp = message.header.stamp.sec+message.header.stamp.nanosec/1e9
-            if self.started is None and self.state in ('PLANNING', 'TRACKING', 'BLOCKED'):
+            if self.started is None and self.state in (
+                    'PLANNING', 'TRACKING', 'BLOCKED', 'RECOVERING'):
                 self.started = stamp
             clearance = float(values.get('observed_clearance', 'nan'))
             if math.isfinite(clearance):
@@ -153,7 +190,19 @@ class EpisodeObserver(Node):
             if self.reason == 'stuck_without_global_planner' and self.last_reason != self.reason:
                 self.stuck_events += 1
             self.last_reason = self.reason
-            self.diagnostics.append({'sim_time': stamp, **values})
+            for field in RECOVERY_TOTALS:
+                self.recovery[field] = max(self.recovery[field], int(values.get(field, 0)))
+            if 'recovery_obstacle_failures' in values:
+                self.recovery['recovery_obstacle_failures'] = int(
+                    values['recovery_obstacle_failures'])
+            for field in ('recovery_obstacle_id', 'recovery_phase'):
+                if field in values:
+                    self.recovery[field] = values[field]
+            self.diagnostics.append({
+                'sim_time': stamp, **values, **self.recovery,
+                'recovery_enabled': values.get('recovery_enabled',
+                                               str(self.recovery['recovery_enabled']).lower()),
+            })
 
     def dynamic_callback(self, message):
         """Record acknowledged obstacle commands independently of navigation state."""
@@ -237,7 +286,8 @@ def run_episode(scenario_file, mode, trial, args):
         raise FileNotFoundError(f'Premap scenario first: expected {graph_files}')
     motion = dynamic_config(scenario, share)
     shutil.copy2(scenario_file, directory/'scenario.yaml')
-    shutil.copy2(args.params_file, directory/'vfh_params.yaml')
+    params_file = directory/'vfh_params.yaml'
+    recovery_enabled = snapshot_navigation_params(args.params_file, params_file, args.recovery)
     if motion is not None:
         shutil.copy2(motion, directory/'dynamic_obstacles.yaml')
         shutil.copy2(scenario_file, directory/'scenario_source.yaml')
@@ -248,7 +298,8 @@ def run_episode(scenario_file, mode, trial, args):
         'scenario': scenario['name'], 'mode': mode, 'trial': trial,
         'test_id': scenario.get('test_id'),
         'world_version': scenario.get('world_version', 1),
-        'scenario_hash': file_hash(scenario_file), 'config_hash': file_hash(args.params_file),
+        'scenario_hash': file_hash(scenario_file), 'config_hash': file_hash(params_file),
+        'recovery_enabled': recovery_enabled,
         'launch_scenario_hash': file_hash(directory/'scenario.yaml'),
         'world_hash': file_hash(world), 'robot_hash': file_hash(share/'urdf/my_robot.urdf'),
         'slam_config_hash': file_hash(share/'config/mapper_params_online_async.yaml'),
@@ -265,7 +316,8 @@ def run_episode(scenario_file, mode, trial, args):
     }
     (directory/'metadata.json').write_text(json.dumps(metadata, indent=2)+'\n')
     observer = EpisodeObserver(require_dynamic=motion is not None,
-                               dynamic_timeout=args.dynamic_timeout)
+                               dynamic_timeout=args.dynamic_timeout,
+                               recovery_enabled=recovery_enabled)
     launch = recorder = None
     started_wall = time.monotonic()
     ready = False
@@ -279,7 +331,7 @@ def run_episode(scenario_file, mode, trial, args):
             launch = subprocess.Popen([
                 'ros2', 'launch', 'my_robot_bringup', 'navigation.launch.py',
                 f'scenario:={directory/"scenario.yaml"}', f'navigation_mode:={mode}',
-                f'params_file:={directory/"vfh_params.yaml"}', 'slam_mode:=localization',
+                f'params_file:={params_file}', 'slam_mode:=localization',
                 f'saved_pose_graph:={saved}', 'rviz:=false',
                 f'headless:={str(args.headless).lower()}',
                 f'dynamic_obstacles_enabled:={str(motion is not None).lower()}',
@@ -337,6 +389,7 @@ def run_episode(scenario_file, mode, trial, args):
                     observer.minimum_clearance if math.isfinite(observer.minimum_clearance)
                     else None),
                 'turn_reversals': observer.turn_reversals, 'stuck_events': observer.stuck_events,
+                **observer.recovery,
                 'dynamic_obstacles_enabled': motion is not None,
                 'dynamic_motion_state': observer.dynamic_state if motion is not None else None,
                 'dynamic_diagnostic_samples': len(observer.motion_diagnostics),
@@ -364,6 +417,11 @@ def main(argv=None):
                         help='Resolve relative saved_pose_graph paths against this directory')
     parser.add_argument('--params-file', type=Path, default=Path(
         get_package_share_directory('vfh_navigation'))/'config/vfh_params.yaml')
+    recovery = parser.add_mutually_exclusive_group()
+    recovery.add_argument('--recovery', dest='recovery', action='store_true', default=None,
+                          help='Enable obstacle recovery in each trial parameter snapshot')
+    recovery.add_argument('--no-recovery', dest='recovery', action='store_false',
+                          help='Disable obstacle recovery in each trial parameter snapshot')
     parser.add_argument('--readiness-timeout', type=float, default=60.)
     parser.add_argument('--dynamic-timeout', type=float, default=1.,
                         help='Maximum simulation seconds without ACTIVE obstacle diagnostics')

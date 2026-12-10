@@ -18,6 +18,7 @@ from vfh_navigation.models import NavigationConfig, Pose2D, ScanData, VelocityCo
 from vfh_navigation.navigation import Navigator
 from vfh_navigation.path_follower import PathFollower
 from vfh_navigation.progress_monitor import ProgressMonitor
+from vfh_navigation.recovery_maneuver import RecoveryManeuver
 
 
 def scan(ranges=None, sensor=Pose2D(), low=-math.pi/3, high=math.pi/3):
@@ -361,6 +362,125 @@ def test_repeated_unchanged_stuck_replans_latch_failure():
     assert result.state == 'FAILED'
     assert navigator.stuck_replans == 3
     assert result.local.command == VelocityCommand()
+
+
+@pytest.mark.parametrize('mode', ['vfh', 'vfh_astar'])
+def test_three_failed_recoveries_at_the_same_obstacle_end_trial(mode):
+    config = replace(NavigationConfig(), recovery_enabled=True)
+    navigator = Navigator(config, mode, ImmediateWorker())
+    navigator.set_map(grid())
+    pose, goal = Pose2D(1, 1), (8, 1)
+    obstacle_scan = scan([math.inf]*359 + [0.5]*2 + [math.inf]*359)
+    saw_recovery = False
+    for i in range(500):
+        result = navigator.step(obstacle_scan, pose, 0., goal, .1, i*.1,
+                                pose, goal, Pose2D())
+        saw_recovery |= result.state == 'RECOVERING'
+        if result.state == 'FAILED':
+            break
+        assert navigator.recovery.failures < 3
+    assert saw_recovery
+    assert (result.state, result.reason) == ('FAILED', 'recovery_failed_same_obstacle')
+    assert result.local.command == VelocityCommand()
+    metrics = navigator.recovery.diagnostics()
+    assert metrics['recovery_obstacle_id'] == 'obstacle_1'
+    assert metrics['recovery_attempts'] == metrics['recovery_obstacle_failures'] == 3
+    assert metrics['recovery_successes'] == 0
+    assert navigator.stuck_replans == 0
+    navigator.reset()
+    assert navigator.recovery.diagnostics()['recovery_attempts'] == 0
+
+
+def test_unassociated_recovery_failures_do_not_end_trial():
+    config = replace(NavigationConfig(), recovery_enabled=True)
+    navigator = Navigator(config, worker=ImmediateWorker())
+    for i in range(560):
+        result = navigator.step(scan(), Pose2D(), 0., (8, 0), .1, i*.1)
+        assert result.state != 'FAILED'
+    assert navigator.recovery.failures >= 4
+    assert navigator.recovery.diagnostics()['recovery_obstacle_failures'] == 0
+
+
+def test_recovery_failure_counts_follow_odom_hits_independently():
+    config = replace(NavigationConfig(), recovery_enabled=True)
+    recovery = Navigator(config, worker=ImmediateWorker()).recovery
+    first_scan = scan([math.inf]*359 + [0.5]*2 + [math.inf]*359)
+    shifted_scan = scan([math.inf]*359 + [0.6]*2 + [math.inf]*359)
+
+    recovery.begin(first_scan, Pose2D(), (8, 0))
+    recovery.move(first_scan, Pose2D(), 0., RecoveryManeuver.MAX_DURATION)
+    first = recovery.obstacle
+    recovery.begin(shifted_scan, Pose2D(-.1, 0.), (8, 0))
+    recovery.move(shifted_scan, Pose2D(-.1, 0.), 0., RecoveryManeuver.MAX_DURATION)
+    assert recovery.obstacle is first
+    assert first.failures == 2
+
+    recovery.begin(first_scan, Pose2D(0., 1.), (8, 1))
+    recovery.move(first_scan, Pose2D(0., 1.), 0., RecoveryManeuver.MAX_DURATION)
+    assert recovery.obstacle is not first
+    assert recovery.obstacle.failures == 1
+    assert recovery.failures == 3
+    assert recovery.phase == 'retry'
+
+
+def test_astar_clearance_rejection_enters_enabled_recovery():
+    config = replace(NavigationConfig(), recovery_enabled=True)
+    navigator = Navigator(config, 'vfh_astar', ImmediateWorker())
+    values = np.zeros((60, 100))
+    values[10, 6] = 100
+    navigator.set_map(grid(values, radius=config.safe_radius))
+    pose, goal = Pose2D(1.05, 1.05), (8., 1.05)
+    args = scan(), pose, 0., goal, .1
+    assert navigator.step(*args, 0., pose, goal, Pose2D()).state == 'PLANNING'
+    result = navigator.step(*args, .1, pose, goal, Pose2D())
+    assert (result.state, result.reason) == ('RECOVERING', 'stuck')
+    assert result.local.command == VelocityCommand()
+
+
+def test_recovery_escape_requires_progress_after_resuming_navigation():
+    config = replace(NavigationConfig(), recovery_enabled=True)
+    navigator = Navigator(config, worker=ImmediateWorker())
+    pose, yaw_rate, goal = Pose2D(), 0.0, (3., 0.)
+    clear_scan = scan()
+    for i in range(51):
+        result = navigator.step(clear_scan, pose, 0., goal, .1, i*.1)
+    assert result.state == 'RECOVERING'
+
+    saw_verification = False
+    for i in range(51, 650):
+        result = navigator.step(clear_scan, pose, yaw_rate, goal, .1, i*.1)
+        command = result.local.command
+        assert command.linear >= 0.
+        if navigator.recovery.phase == 'turning':
+            assert command.linear == 0.
+        if navigator.recovery.phase == 'verifying':
+            saw_verification = True
+            assert navigator.recovery.successes == 0
+        if result.state == 'SUCCEEDED':
+            break
+        pose = Pose2D(pose.x+.1*command.linear*math.cos(pose.yaw),
+                      pose.y+.1*command.linear*math.sin(pose.yaw),
+                      pose.yaw+.1*command.angular)
+        yaw_rate = command.angular
+    assert saw_verification
+    assert result.state == 'SUCCEEDED'
+    assert navigator.recovery.successes == navigator.recovery.attempts == 1
+
+
+def test_recovery_holds_for_transient_footprint_obstruction():
+    config = NavigationConfig()
+    controller = VFHController(config)
+    pose = Pose2D()
+    maneuver = RecoveryManeuver(config, pose, (3., 0.), 0)
+    obstructed = scan([math.inf]*359 + [0.3]*2 + [math.inf]*359)
+    for _ in range(10):
+        result, phase = maneuver.step(controller, obstructed, pose, 0., .1)
+        assert (phase, result.reason) == ('turning', 'recovery_footprint_obstructed')
+        assert result.command == VelocityCommand()
+    result, phase = maneuver.step(controller, scan(), pose, 0., 5.1)
+    assert phase == 'turning'
+    assert result.command.linear == 0.
+    assert result.command.angular > 0.
 
 
 @pytest.mark.parametrize('goal', [(4., -.31), (-4., 0.), (0., 4.)])

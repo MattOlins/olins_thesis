@@ -66,6 +66,7 @@ class NavigationConfig:
     minimum_progress: float = 0.15
     replan_interval: float = 1.0
     max_stuck_replans: int = 3
+    recovery_enabled: bool = False
     free_threshold: int = 25
 
     @property
@@ -75,6 +76,8 @@ class NavigationConfig:
 
     def __post_init__(self):
         """Reject invalid settings before any motion is published."""
+        if not isinstance(self.recovery_enabled, bool):
+            raise ValueError('recovery_enabled must be a boolean')
         for name, value in vars(self).items():
             if not math.isfinite(value) or value < 0:
                 raise ValueError(f'{name} must be finite and nonnegative')

@@ -19,6 +19,8 @@ vfh_navigation/models.py
 vfh_navigation/navigation.py
 vfh_navigation/path_follower.py
 vfh_navigation/progress_monitor.py
+vfh_navigation/recovery_maneuver.py
+vfh_navigation/recovery_policy.py
 vfh_navigation/velocity_controller.py
 vfh_navigation/vfh_node.py
 vfh_navigation/vfh_node_og.py
